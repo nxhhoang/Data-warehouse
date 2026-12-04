@@ -1,0 +1,424 @@
+{
+  "environment": {
+    "recorded_at": "2026-12-03T22:49:24+07:00",
+    "os": "Darwin 25.6.0 (arm64)",
+    "python": "3.12.13",
+    "cpu_count": 8,
+    "cpu": "Apple M1",
+    "ram_gib": 16.0,
+    "apache_beam": "2.78.0",
+    "google.cloud.bigquery": "3.47.0",
+    "pandas": "3.1.2",
+    "streamlit": "1.68.0"
+  },
+  "A_dirty_cases": {
+    "fixture": "evaluation/fixtures/dirty_events.jsonl",
+    "records": 22,
+    "seconds": 2.6,
+    "accounting": {
+      "expected_events": 22,
+      "valid_events": 8,
+      "dead_letter_events": 7,
+      "dropped_quality_events": 7,
+      "accounted_events": 22,
+      "difference": 0,
+      "complete": true
+    },
+    "cases": [
+      {
+        "case": "01",
+        "input_defect": "Valid page_view (control)",
+        "expected": "valid",
+        "actual": "valid (kept)",
+        "status": "PASS"
+      },
+      {
+        "case": "02",
+        "input_defect": "Malformed JSON (truncated line)",
+        "expected": "dead_letter (json_parse)",
+        "actual": "dead_letter (json_parse: Expecting value: line 1 column 71 (char 70))",
+        "status": "PASS"
+      },
+      {
+        "case": "03",
+        "input_defect": "JSON array instead of an object",
+        "expected": "dead_letter (json_parse)",
+        "actual": "dead_letter (json_parse: message is not a JSON object)",
+        "status": "PASS"
+      },
+      {
+        "case": "04",
+        "input_defect": "Missing event_date",
+        "expected": "dead_letter (missing_or_invalid: event_date)",
+        "actual": "dead_letter (missing_or_invalid: event_date)",
+        "status": "PASS"
+      },
+      {
+        "case": "05",
+        "input_defect": "event_date in wrong format (YYYY-MM-DD)",
+        "expected": "dead_letter (missing_or_invalid: event_date)",
+        "actual": "dead_letter (missing_or_invalid: event_date)",
+        "status": "PASS"
+      },
+      {
+        "case": "06",
+        "input_defect": "event_date not numeric",
+        "expected": "dead_letter (missing_or_invalid: event_date)",
+        "actual": "dead_letter (missing_or_invalid: event_date)",
+        "status": "PASS"
+      },
+      {
+        "case": "07",
+        "input_defect": "Missing event_name",
+        "expected": "dead_letter (missing_or_invalid: event_name/event_timestamp)",
+        "actual": "dead_letter (missing_or_invalid: event_name/event_timestamp)",
+        "status": "PASS"
+      },
+      {
+        "case": "08",
+        "input_defect": "Missing event_timestamp",
+        "expected": "dead_letter (missing_or_invalid: event_name/event_timestamp)",
+        "actual": "dead_letter (missing_or_invalid: event_name/event_timestamp)",
+        "status": "PASS"
+      },
+      {
+        "case": "09",
+        "input_defect": "Purchase without transaction_id",
+        "expected": "dropped (purchase_without_transaction_id)",
+        "actual": "dropped (purchase_without_transaction_id)",
+        "status": "PASS"
+      },
+      {
+        "case": "10",
+        "input_defect": "Purchase with placeholder transaction_id '(not set)'",
+        "expected": "dropped (purchase_without_transaction_id)",
+        "actual": "dropped (purchase_without_transaction_id)",
+        "status": "PASS"
+      },
+      {
+        "case": "11",
+        "input_defect": "Purchase with placeholder transaction_id '<Other>'",
+        "expected": "dropped (purchase_without_transaction_id)",
+        "actual": "dropped (purchase_without_transaction_id)",
+        "status": "PASS"
+      },
+      {
+        "case": "12",
+        "input_defect": "Purchase with revenue = 0",
+        "expected": "dropped (negative_or_zero_revenue)",
+        "actual": "dropped (negative_or_zero_revenue)",
+        "status": "PASS"
+      },
+      {
+        "case": "13",
+        "input_defect": "Purchase with negative revenue (outlier/refund)",
+        "expected": "dropped (negative_or_zero_revenue)",
+        "actual": "dropped (negative_or_zero_revenue)",
+        "status": "PASS"
+      },
+      {
+        "case": "14",
+        "input_defect": "Purchase with NULL revenue",
+        "expected": "dropped (negative_or_zero_revenue)",
+        "actual": "dropped (negative_or_zero_revenue)",
+        "status": "PASS"
+      },
+      {
+        "case": "15",
+        "input_defect": "Valid purchase (control)",
+        "expected": "valid",
+        "actual": "valid (kept)",
+        "status": "PASS"
+      },
+      {
+        "case": "16",
+        "input_defect": "No ga_session_id -> kept, logged, Unknown member later",
+        "expected": "valid (missing_session_id)",
+        "actual": "valid (missing_session_id logged (use_unknown_dimension))",
+        "status": "PASS"
+      },
+      {
+        "case": "17",
+        "input_defect": "Placeholders in geo/traffic/device fields",
+        "expected": "valid",
+        "actual": "valid (6/6 placeholders -> NULL)",
+        "status": "PASS"
+      },
+      {
+        "case": "18",
+        "input_defect": "Numbers sent as strings / non-numeric int_value",
+        "expected": "valid",
+        "actual": "valid (timestamp/int_value -> INT64, 'abc' -> NULL)",
+        "status": "PASS"
+      },
+      {
+        "case": "19",
+        "input_defect": "Missing nested structures (no params/items/device/geo)",
+        "expected": "valid (missing_session_id)",
+        "actual": "valid (missing_session_id logged (use_unknown_dimension); empty event_params/items/geo/ecommerce added)",
+        "status": "PASS"
+      },
+      {
+        "case": "20a",
+        "input_defect": "Exact duplicate event: first copy",
+        "expected": "valid",
+        "actual": "valid (kept)",
+        "status": "PASS"
+      },
+      {
+        "case": "20b",
+        "input_defect": "Exact duplicate event: second copy (same key)",
+        "expected": "dropped (duplicate_event)",
+        "actual": "dropped (duplicate_event logged=1)",
+        "status": "PASS"
+      },
+      {
+        "case": "21",
+        "input_defect": "Same user/time/name but different bundle id (not a duplicate)",
+        "expected": "valid",
+        "actual": "valid (2 events kept for case-20 user (bundle 20 and 21))",
+        "status": "PASS"
+      }
+    ],
+    "quality_log_rows": 9,
+    "status": "PASS"
+  },
+  "B_placeholder_normalisation": {
+    "source_events": 4295584,
+    "raw_events": 4294678,
+    "missing_session_id_raw": 0,
+    "fields": [
+      {
+        "field": "geo.continent",
+        "source_null_or_placeholder_rows": 10917,
+        "source_pct": 0.25,
+        "raw_null_rows": 10916,
+        "raw_pct": 0.25,
+        "status": "PASS"
+      },
+      {
+        "field": "geo.country",
+        "source_null_or_placeholder_rows": 32208,
+        "source_pct": 0.75,
+        "raw_null_rows": 32200,
+        "raw_pct": 0.75,
+        "status": "PASS"
+      },
+      {
+        "field": "geo.city",
+        "source_null_or_placeholder_rows": 1795444,
+        "source_pct": 41.8,
+        "raw_null_rows": 1795064,
+        "raw_pct": 41.8,
+        "status": "PASS"
+      },
+      {
+        "field": "device.category",
+        "source_null_or_placeholder_rows": 0,
+        "source_pct": 0.0,
+        "raw_null_rows": 0,
+        "raw_pct": 0.0,
+        "status": "PASS"
+      },
+      {
+        "field": "device.operating_system",
+        "source_null_or_placeholder_rows": 110323,
+        "source_pct": 2.57,
+        "raw_null_rows": 110308,
+        "raw_pct": 2.57,
+        "status": "PASS"
+      },
+      {
+        "field": "traffic_source.source",
+        "source_null_or_placeholder_rows": 1439708,
+        "source_pct": 33.52,
+        "raw_null_rows": 1439362,
+        "raw_pct": 33.52,
+        "status": "PASS"
+      },
+      {
+        "field": "traffic_source.medium",
+        "source_null_or_placeholder_rows": 911399,
+        "source_pct": 21.22,
+        "raw_null_rows": 911163,
+        "raw_pct": 21.22,
+        "status": "PASS"
+      },
+      {
+        "field": "traffic_source.name",
+        "source_null_or_placeholder_rows": 1088424,
+        "source_pct": 25.34,
+        "raw_null_rows": 1088165,
+        "raw_pct": 25.34,
+        "status": "PASS"
+      }
+    ],
+    "status": "PASS"
+  },
+  "C_purchase_validity": {
+    "source": {
+      "purchase_events": 5692,
+      "bad_txn": 906,
+      "bad_revenue": 0.0,
+      "bad_txn_revenue": 31817.0
+    },
+    "raw": {
+      "raw_purchase_events": 4786,
+      "raw_distinct_orders": 4466
+    },
+    "funnel": [
+      {
+        "step": "Purchase events in public source",
+        "rows": 5692
+      },
+      {
+        "step": "Dropped by pipeline: transaction_id missing/placeholder",
+        "rows": 906
+      },
+      {
+        "step": "Dropped by pipeline: revenue NULL or <= 0",
+        "rows": 0.0
+      },
+      {
+        "step": "Dropped by pipeline (checkpoint total)",
+        "rows": 906
+      },
+      {
+        "step": "Purchase events loaded to raw",
+        "rows": 4786
+      },
+      {
+        "step": "Removed by staging dedup (same user + transaction)",
+        "rows": 320
+      },
+      {
+        "step": "Valid orders (stg_valid_orders)",
+        "rows": 4466
+      }
+    ],
+    "excluded_revenue_usd_bad_txn": 31817.0,
+    "status": "PASS"
+  },
+  "D_unknown_members": {
+    "sessions": 360129,
+    "rows": [
+      {
+        "attribute": "channel_unknown",
+        "sessions": 36261,
+        "pct": 10.07
+      },
+      {
+        "attribute": "source_unassigned",
+        "sessions": 36261,
+        "pct": 10.07
+      },
+      {
+        "attribute": "source_unknown",
+        "sessions": 78160,
+        "pct": 21.7
+      },
+      {
+        "attribute": "country_unknown",
+        "sessions": 2882,
+        "pct": 0.8
+      },
+      {
+        "attribute": "city_unknown",
+        "sessions": 149532,
+        "pct": 41.52
+      },
+      {
+        "attribute": "device_unknown",
+        "sessions": 0,
+        "pct": 0.0
+      },
+      {
+        "attribute": "landing_page_unknown",
+        "sessions": 0,
+        "pct": 0.0
+      },
+      {
+        "attribute": "user_level_attribution",
+        "sessions": 118464,
+        "pct": 32.89
+      },
+      {
+        "attribute": "item_events with unknown product (key -1)",
+        "sessions": 4806,
+        "pct": 0.126
+      }
+    ],
+    "status": "INFO"
+  },
+  "E_outliers": {
+    "rows": [
+      {
+        "measure": "order revenue (USD)",
+        "n": 4466,
+        "min": 1.0,
+        "median": 48.0,
+        "p99": 375.35,
+        "max": 1530.0,
+        "iqr_upper_fence": 169.5,
+        "iqr_outliers": 292,
+        "iqr_outlier_pct": 6.54,
+        "z_gt_3": 74,
+        "non_positive": 0
+      },
+      {
+        "measure": "item price (USD)",
+        "n": 13274,
+        "min": 1.0,
+        "median": 14.0,
+        "p99": 92.0,
+        "max": 120.0,
+        "iqr_upper_fence": 49.5,
+        "iqr_outliers": 988,
+        "iqr_outlier_pct": 7.44,
+        "z_gt_3": 263,
+        "non_positive": 0
+      },
+      {
+        "measure": "item quantity",
+        "n": 13274,
+        "min": 1.0,
+        "median": 1.0,
+        "p99": 10.0,
+        "max": 160.0,
+        "iqr_upper_fence": 1.0,
+        "iqr_outliers": 1978,
+        "iqr_outlier_pct": 14.9,
+        "z_gt_3": 90,
+        "non_positive": 0
+      },
+      {
+        "measure": "session engagement (s)",
+        "n": 360129,
+        "min": 0.0,
+        "median": 8.24,
+        "p99": 1019.3,
+        "max": 70799.01,
+        "iqr_upper_fence": 100.91,
+        "iqr_outliers": 51780,
+        "iqr_outlier_pct": 14.38,
+        "z_gt_3": 4172,
+        "non_positive": 69353
+      },
+      {
+        "measure": "events per session",
+        "n": 360129,
+        "min": 1.0,
+        "median": 5.0,
+        "p99": 125.0,
+        "max": 1007.0,
+        "iqr_upper_fence": 16.5,
+        "iqr_outliers": 50521,
+        "iqr_outlier_pct": 14.03,
+        "z_gt_3": 5760,
+        "non_positive": 0
+      }
+    ],
+    "status": "INFO",
+    "policy": "Outliers are kept: they are valid transactions/sessions. Only revenue <= 0 and missing transaction ids are rejected (config/quality_rules.yaml)."
+  }
+}

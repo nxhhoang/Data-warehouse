@@ -1,0 +1,7 @@
+measure,status,values
+events: raw -> staging -> fct_events -> mart_event_counts,PASS,"{""raw_events"": 4294678, ""stg_events"": 4294678, ""fct_events"": 4294678, ""mart_event_counts"": 4294678}"
+sessions: fct_events -> fct_sessions -> marts -> 3 KPI views,PASS,"{""fct_events_sessions"": 360129, ""fct_sessions"": 360129, ""mart_sessions"": 360129, ""kpi_sessions"": 360129, ""kpi_funnel_sessions"": 360129, ""kpi_traffic_sessions"": 360129}"
+valid orders: staging -> fct_sessions -> fct_purchase_items -> mart -> KPI,PASS,"{""stg_valid_orders"": 4466, ""stg_valid_order_keys"": 4466, ""fct_sessions_orders"": 4466, ""fct_items_orders"": 4466, ""mart_orders"": 4466, ""kpi_orders"": 4466}"
+purchasing sessions: fct_sessions -> mart,PASS,"{""sessions_with_purchase"": 4044, ""mart_purchasing_sessions"": 4044}"
+order revenue USD: staging -> fct_sessions -> mart -> KPI,PASS,"{""stg_revenue"": 308830.0, ""fct_sessions_revenue"": 308830.0, ""mart_revenue"": 308830.0, ""kpi_revenue"": 308830.0}"
+item revenue USD: fct_purchase_items -> mart_product_performance,PASS,"{""fct_item_revenue"": 308751.0, ""mart_item_revenue"": 308751.0}"

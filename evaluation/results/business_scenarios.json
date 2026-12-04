@@ -1,0 +1,836 @@
+{
+  "environment": {
+    "recorded_at": "2026-12-03T23:12:29+07:00",
+    "os": "Darwin 25.6.0 (arm64)",
+    "python": "3.12.13",
+    "cpu_count": 8,
+    "cpu": "Apple M1",
+    "ram_gib": 16.0,
+    "apache_beam": "2.78.0",
+    "google.cloud.bigquery": "3.47.0",
+    "pandas": "3.1.2",
+    "streamlit": "1.68.0"
+  },
+  "frames": {
+    "sessions_rows": 360129,
+    "products_rows": 314487,
+    "sessions_load_s": 9.25,
+    "products_load_s": 8.12,
+    "sessions_mem_mib": 145.2,
+    "products_mem_mib": 67.6,
+    "loaded_at": "2026-12-03T23:10:38+07:00"
+  },
+  "cases": [
+    {
+      "scenario": "S1",
+      "case": "TC1.1",
+      "question": "CMO: kết quả kinh doanh toàn kỳ 92 ngày là bao nhiêu?",
+      "input": "Bộ lọc mặc định 01/11/2020–31/01/2021, mọi kênh/thiết bị",
+      "expected": "Thẻ KPI = SQL trên core.fct_sessions (sai số 0,01 USD)",
+      "actual": "360,129 phiên, 270,154 người dùng, 4,466 đơn, 308,830.00 USD, CR 1.123%, AOV 69.15 USD",
+      "status": "PASS",
+      "evidence": {
+        "app": {
+          "users": 270154,
+          "sessions": 360129,
+          "sessions_per_user": 1.333050778444887,
+          "page_views": 1350428,
+          "engagement_rate": 0.8888398323933924,
+          "new_user_rate": 0.9524715532622134,
+          "view_item_events": 386068,
+          "add_to_cart_rate": 0.19719553362762918,
+          "begin_checkout_rate": 0.7312351856728997,
+          "shipping_info_rate": 0.9999099585809472,
+          "payment_info_rate": 0.6136875281404772,
+          "purchase_completion_rate": 0.5933969185619956,
+          "cart_abandonment_rate": 0.8305899394258625,
+          "orders": 4466,
+          "conversion_rate": 0.011229309497430088,
+          "revenue_usd": 308830.0,
+          "aov_usd": 69.15136587550381,
+          "revenue_per_session_usd": 0.8575538209919223,
+          "revenue_per_user_usd": 1.1431627886316693
+        },
+        "sql": {
+          "sessions": 360129,
+          "users": 270154,
+          "orders": 4466,
+          "revenue_usd": 308830.0,
+          "conversion_rate": 0.011229309497430088,
+          "aov_usd": 69.15136587550381
+        }
+      }
+    },
+    {
+      "scenario": "S1",
+      "case": "TC1.2",
+      "question": "CMO: kênh nào đóng góp doanh thu lớn nhất?",
+      "input": "Tổng quan → phần hiệu suất theo kênh",
+      "expected": "Cùng kênh dẫn đầu và cùng tỷ trọng doanh thu như kpi.v_kpi_conversion_revenue",
+      "actual": "Referral: 173,502.00 USD (56.180% doanh thu), 7 kênh khớp SQL",
+      "status": "PASS",
+      "evidence": {
+        "app": [
+          {
+            "channel_group": "Referral",
+            "sessions": 106113,
+            "revenue_usd": 173502.0,
+            "revenue_share_total": 0.5618042288637762,
+            "conversion_rate": 0.020610104322750275
+          },
+          {
+            "channel_group": "Organic Search",
+            "sessions": 141496,
+            "revenue_usd": 102824.0,
+            "revenue_share_total": 0.33294692873101706,
+            "conversion_rate": 0.010268841522021824
+          },
+          {
+            "channel_group": "Direct",
+            "sessions": 61798,
+            "revenue_usd": 22305.0,
+            "revenue_share_total": 0.0722242010167406,
+            "conversion_rate": 0.004401436939706786
+          },
+          {
+            "channel_group": "Unknown",
+            "sessions": 36261,
+            "revenue_usd": 5327.0,
+            "revenue_share_total": 0.017248971926302495,
+            "conversion_rate": 0.0018477151760844985
+          },
+          {
+            "channel_group": "Paid Search",
+            "sessions": 12923,
+            "revenue_usd": 3046.0,
+            "revenue_share_total": 0.009863031441245992,
+            "conversion_rate": 0.0033274007583378473
+          },
+          {
+            "channel_group": "Email",
+            "sessions": 197,
+            "revenue_usd": 1659.0,
+            "revenue_share_total": 0.005371887446167794,
+            "conversion_rate": 0.10152284263959391
+          },
+          {
+            "channel_group": "Affiliate",
+            "sessions": 1341,
+            "revenue_usd": 167.0,
+            "revenue_share_total": 0.0005407505747498624,
+            "conversion_rate": 0.0014914243102162564
+          }
+        ],
+        "sql": [
+          {
+            "channel_group": "Referral",
+            "revenue": 173502.0,
+            "sessions": 106113,
+            "share": 0.5618042288637762
+          },
+          {
+            "channel_group": "Organic Search",
+            "revenue": 102824.0,
+            "sessions": 141496,
+            "share": 0.33294692873101706
+          },
+          {
+            "channel_group": "Direct",
+            "revenue": 22305.0,
+            "sessions": 61798,
+            "share": 0.0722242010167406
+          },
+          {
+            "channel_group": "Unknown",
+            "revenue": 5327.0,
+            "sessions": 36261,
+            "share": 0.017248971926302495
+          },
+          {
+            "channel_group": "Paid Search",
+            "revenue": 3046.0,
+            "sessions": 12923,
+            "share": 0.009863031441245992
+          },
+          {
+            "channel_group": "Email",
+            "revenue": 1659.0,
+            "sessions": 197,
+            "share": 0.005371887446167794
+          },
+          {
+            "channel_group": "Affiliate",
+            "revenue": 167.0,
+            "sessions": 1341,
+            "share": 0.0005407505747498624
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "S1",
+      "case": "TC1.3",
+      "question": "CMO: tháng nào có doanh thu cao nhất?",
+      "input": "Xu hướng doanh thu, grain = Tháng",
+      "expected": "Chuỗi tháng trên dashboard = marts.fct_daily_ecommerce theo year_month",
+      "actual": "Tháng 12/2020 cao nhất (158,956.00 USD); 11/2020: 92,994, 12/2020: 158,956, 01/2021: 56,880",
+      "status": "PASS",
+      "evidence": {
+        "app": [
+          {
+            "period": "2020-11-01T00:00:00",
+            "value": 92994.0
+          },
+          {
+            "period": "2020-12-01T00:00:00",
+            "value": 158956.0
+          },
+          {
+            "period": "2021-01-01T00:00:00",
+            "value": 56880.0
+          }
+        ],
+        "sql": [
+          {
+            "year_month": "2020-11",
+            "revenue": 92994.0,
+            "orders": 1259,
+            "sessions": 108401
+          },
+          {
+            "year_month": "2020-12",
+            "revenue": 158956.0,
+            "orders": 2312,
+            "sessions": 133351
+          },
+          {
+            "year_month": "2021-01",
+            "revenue": 56880.0,
+            "orders": 895,
+            "sessions": 118377
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "S1",
+      "case": "TC1.4",
+      "question": "CMO: vì sao doanh thu đơn hàng khác doanh thu sản phẩm?",
+      "input": "So sánh thẻ Doanh thu (Tổng quan) với tổng item revenue (Phễu → theo nhóm sản phẩm)",
+      "expected": "Hai grain khác nhau; chênh lệch giải thích được theo từng giao dịch",
+      "actual": "Đơn: 308,830.00 USD; item: 308,751.00 USD; chênh 79.00 USD nằm ở 836/4,466 giao dịch, lệch lớn nhất 4 USD (làm tròn độc lập trong dữ liệu GA4)",
+      "status": "PASS",
+      "evidence": {
+        "sql": {
+          "order_rev": 308830.0,
+          "item_rev": 308751.0,
+          "txn_with_gap": 836.0,
+          "txn": 4466.0,
+          "max_gap": 4.0
+        }
+      }
+    },
+    {
+      "scenario": "S2",
+      "case": "TC2.1",
+      "question": "Manager: kênh nào nhiều traffic nhưng ít chuyển đổi, kênh nào nhỏ nhưng chuyển đổi tốt?",
+      "input": "Chất lượng kênh, KPI chất lượng = conversion rate, ngưỡng mẫu 100 phiên",
+      "expected": "Ngưỡng (trung vị phiên, CR chung) và góc phần tư của từng kênh khớp tính toán độc lập từ mart",
+      "actual": "Ngưỡng: 36,261 phiên, CR 1.123%. 'Nhiều truy cập, ít chuyển đổi': Organic Search, Direct, Unknown; 'Ít truy cập, chuyển đổi tốt': Email",
+      "status": "PASS",
+      "evidence": {
+        "app": [
+          {
+            "channel_group": "Organic Search",
+            "sessions": 141496,
+            "conversion_rate": 0.010268841522021824,
+            "quadrant": "Nhiều truy cập, ít chuyển đổi"
+          },
+          {
+            "channel_group": "Referral",
+            "sessions": 106113,
+            "conversion_rate": 0.020610104322750275,
+            "quadrant": "Chủ lực"
+          },
+          {
+            "channel_group": "Direct",
+            "sessions": 61798,
+            "conversion_rate": 0.004401436939706786,
+            "quadrant": "Nhiều truy cập, ít chuyển đổi"
+          },
+          {
+            "channel_group": "Unknown",
+            "sessions": 36261,
+            "conversion_rate": 0.0018477151760844985,
+            "quadrant": "Nhiều truy cập, ít chuyển đổi"
+          },
+          {
+            "channel_group": "Paid Search",
+            "sessions": 12923,
+            "conversion_rate": 0.0033274007583378473,
+            "quadrant": "Ít truy cập, chất lượng thấp"
+          },
+          {
+            "channel_group": "Affiliate",
+            "sessions": 1341,
+            "conversion_rate": 0.0014914243102162564,
+            "quadrant": "Ít truy cập, chất lượng thấp"
+          },
+          {
+            "channel_group": "Email",
+            "sessions": 197,
+            "conversion_rate": 0.10152284263959391,
+            "quadrant": "Ít truy cập, chuyển đổi tốt"
+          }
+        ],
+        "sql": [
+          {
+            "channel_group": "Unknown",
+            "sessions": 36261,
+            "cr": 0.0018477151760844985,
+            "quadrant": "Nhiều truy cập, ít chuyển đổi"
+          },
+          {
+            "channel_group": "Referral",
+            "sessions": 106113,
+            "cr": 0.020610104322750275,
+            "quadrant": "Chủ lực"
+          },
+          {
+            "channel_group": "Organic Search",
+            "sessions": 141496,
+            "cr": 0.010268841522021824,
+            "quadrant": "Nhiều truy cập, ít chuyển đổi"
+          },
+          {
+            "channel_group": "Affiliate",
+            "sessions": 1341,
+            "cr": 0.0014914243102162564,
+            "quadrant": "Ít truy cập, chất lượng thấp"
+          },
+          {
+            "channel_group": "Direct",
+            "sessions": 61798,
+            "cr": 0.004401436939706786,
+            "quadrant": "Nhiều truy cập, ít chuyển đổi"
+          },
+          {
+            "channel_group": "Paid Search",
+            "sessions": 12923,
+            "cr": 0.0033274007583378473,
+            "quadrant": "Ít truy cập, chất lượng thấp"
+          },
+          {
+            "channel_group": "Email",
+            "sessions": 197,
+            "cr": 0.10152284263959391,
+            "quadrant": "Ít truy cập, chuyển đổi tốt"
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "S2",
+      "case": "TC2.2",
+      "question": "Manager: xếp hạng kênh theo doanh thu/phiên",
+      "input": "So sánh hiệu suất → So sánh nhóm, tiêu chí = revenue/session",
+      "expected": "Thứ hạng giống thứ hạng SQL (nhóm < 100 phiên xếp sau)",
+      "actual": "Email (8.42) > Referral (1.64) > Organic Search (0.73) > Direct (0.36) > Paid Search (0.24) …",
+      "status": "PASS",
+      "evidence": {
+        "app": [
+          {
+            "rank": 1,
+            "channel_group": "Email",
+            "sessions": 197,
+            "revenue_per_session_usd": 8.421319796954315,
+            "small_sample": false
+          },
+          {
+            "rank": 2,
+            "channel_group": "Referral",
+            "sessions": 106113,
+            "revenue_per_session_usd": 1.6350682762715218,
+            "small_sample": false
+          },
+          {
+            "rank": 3,
+            "channel_group": "Organic Search",
+            "sessions": 141496,
+            "revenue_per_session_usd": 0.7266919206196641,
+            "small_sample": false
+          },
+          {
+            "rank": 4,
+            "channel_group": "Direct",
+            "sessions": 61798,
+            "revenue_per_session_usd": 0.3609340108094113,
+            "small_sample": false
+          },
+          {
+            "rank": 5,
+            "channel_group": "Paid Search",
+            "sessions": 12923,
+            "revenue_per_session_usd": 0.23570378395109495,
+            "small_sample": false
+          },
+          {
+            "rank": 6,
+            "channel_group": "Unknown",
+            "sessions": 36261,
+            "revenue_per_session_usd": 0.14690714541794214,
+            "small_sample": false
+          },
+          {
+            "rank": 7,
+            "channel_group": "Affiliate",
+            "sessions": 1341,
+            "revenue_per_session_usd": 0.12453392990305742,
+            "small_sample": false
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "S2",
+      "case": "TC2.3",
+      "question": "Manager: kênh nào suy giảm mạnh tháng 01/2021 so với 12/2020?",
+      "input": "Cảnh báo theo ngưỡng: giảm ≥ 20%, rời giỏ tăng ≥ 20%, spike ≥ 50%",
+      "expected": "Mỗi cảnh báo có giá trị hai kỳ khớp SQL theo tháng",
+      "actual": "13 cảnh báo, 13 giá trị đối chiếu SQL khớp. Affiliate: Lưu lượng tăng đột biến, chuyển đổi không tăng +231% (Nghiêm trọng); Affiliate: Doanh thu giảm -84% (Nghiêm trọng); Affiliate: Tỷ lệ chuyển đổi giảm -70% (Nghiêm trọng); Direct: Doanh thu giảm -68% (Nghiêm trọng)",
+      "status": "PASS",
+      "evidence": {
+        "alerts": [
+          {
+            "group": "Affiliate",
+            "rule": "Lưu lượng tăng đột biến, chuyển đổi không tăng",
+            "kpi_id": "sessions",
+            "previous": 230.0,
+            "current": 761.0,
+            "change": 2.3086956521739133,
+            "severity": "Nghiêm trọng"
+          },
+          {
+            "group": "Affiliate",
+            "rule": "Doanh thu giảm",
+            "kpi_id": "revenue_usd",
+            "previous": 144.0,
+            "current": 23.0,
+            "change": -0.8402777777777778,
+            "severity": "Nghiêm trọng"
+          },
+          {
+            "group": "Affiliate",
+            "rule": "Tỷ lệ chuyển đổi giảm",
+            "kpi_id": "conversion_rate",
+            "previous": 0.004347826086956522,
+            "current": 0.001314060446780552,
+            "change": -0.697766097240473,
+            "severity": "Nghiêm trọng"
+          },
+          {
+            "group": "Direct",
+            "rule": "Doanh thu giảm",
+            "kpi_id": "revenue_usd",
+            "previous": 13595.0,
+            "current": 4350.0,
+            "change": -0.6800294225818315,
+            "severity": "Nghiêm trọng"
+          },
+          {
+            "group": "Organic Search",
+            "rule": "Doanh thu giảm",
+            "kpi_id": "revenue_usd",
+            "previous": 50716.0,
+            "current": 17267.0,
+            "change": -0.6595354523227384,
+            "severity": "Nghiêm trọng"
+          },
+          {
+            "group": "Referral",
+            "rule": "Doanh thu giảm",
+            "kpi_id": "revenue_usd",
+            "previous": 90565.0,
+            "current": 33027.0,
+            "change": -0.6353226964058963,
+            "severity": "Nghiêm trọng"
+          },
+          {
+            "group": "Paid Search",
+            "rule": "Doanh thu giảm",
+            "kpi_id": "revenue_usd",
+            "previous": 1762.0,
+            "current": 648.0,
+            "change": -0.6322360953461975,
+            "severity": "Nghiêm trọng"
+          },
+          {
+            "group": "Organic Search",
+            "rule": "Tỷ lệ chuyển đổi giảm",
+            "kpi_id": "conversion_rate",
+            "previous": 0.014384541517235973,
+            "current": 0.005431223758714996,
+            "change": -0.622426355945572,
+            "severity": "Nghiêm trọng"
+          },
+          {
+            "group": "Direct",
+            "rule": "Tỷ lệ chuyển đổi giảm",
+            "kpi_id": "conversion_rate",
+            "previous": 0.006212466349140609,
+            "current": 0.0028149190710767065,
+            "change": -0.5468918601923528,
+            "severity": "Nghiêm trọng"
+          },
+          {
+            "group": "Paid Search",
+            "rule": "Tỷ lệ chuyển đổi giảm",
+            "kpi_id": "conversion_rate",
+            "previous": 0.005190311418685121,
+            "current": 0.0023955283470854403,
+            "change": -0.5384615384615384,
+            "severity": "Nghiêm trọng"
+          },
+          {
+            "group": "Referral",
+            "rule": "Tỷ lệ chuyển đổi giảm",
+            "kpi_id": "conversion_rate",
+            "previous": 0.028165735567970206,
+            "current": 0.015041817500936213,
+            "change": -0.46595332244609944,
+            "severity": "Nghiêm trọng"
+          },
+          {
+            "group": "Paid Search",
+            "rule": "Số phiên giảm",
+            "kpi_id": "sessions",
+            "previous": 5202.0,
+            "current": 3757.0,
+            "change": -0.2777777777777778,
+            "severity": "Cảnh báo"
+          },
+          {
+            "group": "Direct",
+            "rule": "Số phiên giảm",
+            "kpi_id": "sessions",
+            "previous": 24145.0,
+            "current": 18473.0,
+            "change": -0.23491406088217023,
+            "severity": "Cảnh báo"
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "S2",
+      "case": "TC2.4",
+      "question": "Manager: nếu lưu lượng kênh Organic Search tăng 20% thì doanh thu tăng bao nhiêu?",
+      "input": "Mô phỏng kịch bản: traffic Organic Search +20%, CR giữ nguyên",
+      "expected": "Doanh thu mới = S(1+t)·CR·(đơn/phiên mua)·AOV, tính độc lập từ mart",
+      "actual": "Doanh thu Organic Search: 102,824.00 USD → 123,388.80 USD (+20,564.80 USD); tổng toàn kỳ +6.66%",
+      "status": "PASS",
+      "evidence": {
+        "target": "Organic Search",
+        "expected_revenue": 123388.79999999997
+      }
+    },
+    {
+      "scenario": "S3",
+      "case": "TC3.1",
+      "question": "Specialist: khách hàng rời phễu nhiều nhất ở bước nào?",
+      "input": "Phễu chuyển đổi, chỉ các ngày có add_to_cart (74/92 ngày)",
+      "expected": "5 tỷ lệ chuyển bước = kpi.v_kpi_funnel; bước yếu nhất là bước có step_rate nhỏ nhất",
+      "actual": "Yếu nhất: → Thêm vào giỏ (24.355% đi tiếp, rơi 75.645%). Thêm vào giỏ: 24.355% | Bắt đầu thanh toán: 56.387% | Thông tin giao hàng: 100.012% | Thông tin thanh toán: 65.184% | Mua hàng: 65.019%",
+      "status": "PASS",
+      "evidence": {
+        "app": [
+          {
+            "label": "Xem sản phẩm",
+            "event": "view_item",
+            "sessions": 62362,
+            "step_rate": NaN,
+            "drop_rate": NaN,
+            "share_of_first": 1.0
+          },
+          {
+            "label": "Thêm vào giỏ",
+            "event": "add_to_cart",
+            "sessions": 15188,
+            "step_rate": 0.24354574901382253,
+            "drop_rate": 0.7564542509861775,
+            "share_of_first": 0.24354574901382253
+          },
+          {
+            "label": "Bắt đầu thanh toán",
+            "event": "begin_checkout",
+            "sessions": 8564,
+            "step_rate": 0.5638662101659204,
+            "drop_rate": 0.4361337898340796,
+            "share_of_first": 0.13732721849844456
+          },
+          {
+            "label": "Thông tin giao hàng",
+            "event": "add_shipping_info",
+            "sessions": 8565,
+            "step_rate": 1.0001167678654834,
+            "drop_rate": 0.0,
+            "share_of_first": 0.1373432539046214
+          },
+          {
+            "label": "Thông tin thanh toán",
+            "event": "add_payment_info",
+            "sessions": 5583,
+            "step_rate": 0.6518388791593696,
+            "drop_rate": 0.34816112084063044,
+            "share_of_first": 0.08952567268528912
+          },
+          {
+            "label": "Mua hàng",
+            "event": "purchase",
+            "sessions": 3630,
+            "step_rate": 0.6501880709296077,
+            "drop_rate": 0.34981192907039227,
+            "share_of_first": 0.058208524421923605
+          }
+        ],
+        "sql_rates": [
+          0.24354574901382253,
+          0.5638662101659204,
+          1.0001167678654834,
+          0.6518388791593696,
+          0.6501880709296077
+        ]
+      }
+    },
+    {
+      "scenario": "S3",
+      "case": "TC3.2",
+      "question": "Specialist: thiết bị nào chuyển đổi kém hơn ở bước thêm giỏ?",
+      "input": "Phễu → chia theo thiết bị",
+      "expected": "Tỷ lệ add-to-cart và CR theo thiết bị = SQL",
+      "actual": "desktop: add-to-cart 24.169%, CR 1.190%; mobile: add-to-cart 24.680%, CR 1.261%; tablet: add-to-cart 23.431%, CR 1.133%",
+      "status": "PASS",
+      "evidence": {
+        "app": [
+          {
+            "device_category": "desktop",
+            "view_sessions": 36369,
+            "Thêm vào giỏ": 0.24168935082075393,
+            "Bắt đầu thanh toán": 0.558703071672355,
+            "Thông tin giao hàng": 1.0,
+            "Thông tin thanh toán": 0.6479332111586235,
+            "Mua hàng": 0.6470773098680075,
+            "conversion_rate": 0.011895133336414475
+          },
+          {
+            "device_category": "mobile",
+            "view_sessions": 24623,
+            "Thêm vào giỏ": 0.246801770702189,
+            "Bắt đầu thanh toán": 0.5701826559157479,
+            "Thông tin giao hàng": 1.0002886002886002,
+            "Thông tin thanh toán": 0.6563762261973456,
+            "Mua hàng": 0.6575824175824175,
+            "conversion_rate": 0.012608193640278795
+          },
+          {
+            "device_category": "tablet",
+            "view_sessions": 1370,
+            "Thêm vào giỏ": 0.2343065693430657,
+            "Bắt đầu thanh toán": 0.5856697819314641,
+            "Thông tin giao hàng": 1.0,
+            "Thông tin thanh toán": 0.6702127659574468,
+            "Mua hàng": 0.5952380952380952,
+            "conversion_rate": 0.011325883418906675
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "S3",
+      "case": "TC3.3",
+      "question": "Specialist: nhóm sản phẩm và sản phẩm nào bán chạy nhất?",
+      "input": "Phân tích chi tiết → Nhóm sản phẩm → Sản phẩm (drill-down)",
+      "expected": "Nhóm dẫn đầu = SQL trên fct_product_performance; tổng con = giá trị nút cha (roll-up)",
+      "actual": "Apparel: 146,456.00 USD (47.435%); sản phẩm đầu: Google Zip Hoodie F/C (10,488.00 USD)",
+      "status": "PASS",
+      "evidence": {
+        "categories": [
+          {
+            "key": "Apparel",
+            "item_view_events": 0,
+            "item_add_to_cart_events": 1623,
+            "item_checkout_events": 20501,
+            "units_sold": 4635,
+            "item_revenue_usd": 146456.0,
+            "revenue_share": 0.47434988064815986
+          },
+          {
+            "key": "New",
+            "item_view_events": 1,
+            "item_add_to_cart_events": 1901,
+            "item_checkout_events": 7670,
+            "units_sold": 1864,
+            "item_revenue_usd": 22370.0,
+            "revenue_share": 0.07245320662929026
+          },
+          {
+            "key": "Bags",
+            "item_view_events": 4037,
+            "item_add_to_cart_events": 1264,
+            "item_checkout_events": 4584,
+            "units_sold": 961,
+            "item_revenue_usd": 21302.0,
+            "revenue_share": 0.068994108521106
+          },
+          {
+            "key": "Campus Collection",
+            "item_view_events": 291,
+            "item_add_to_cart_events": 1084,
+            "item_checkout_events": 6828,
+            "units_sold": 1929,
+            "item_revenue_usd": 17459.0,
+            "revenue_share": 0.056547185272274425
+          },
+          {
+            "key": "Accessories",
+            "item_view_events": 1,
+            "item_add_to_cart_events": 1309,
+            "item_checkout_events": 6353,
+            "units_sold": 1686,
+            "item_revenue_usd": 15335.0,
+            "revenue_share": 0.04966785532678437
+          },
+          {
+            "key": "Uncategorized Items",
+            "item_view_events": 0,
+            "item_add_to_cart_events": 0,
+            "item_checkout_events": 2447,
+            "units_sold": 662,
+            "item_revenue_usd": 15015.0,
+            "revenue_share": 0.048631421436691705
+          },
+          {
+            "key": "Shop by Brand",
+            "item_view_events": 0,
+            "item_add_to_cart_events": 959,
+            "item_checkout_events": 4767,
+            "units_sold": 1076,
+            "item_revenue_usd": 14989.0,
+            "revenue_share": 0.04854721118312168
+          },
+          {
+            "key": "Drinkware",
+            "item_view_events": 0,
+            "item_add_to_cart_events": 745,
+            "item_checkout_events": 3027,
+            "units_sold": 938,
+            "item_revenue_usd": 13123.0,
+            "revenue_share": 0.04250350606151883
+          },
+          {
+            "key": "Lifestyle",
+            "item_view_events": 0,
+            "item_add_to_cart_events": 749,
+            "item_checkout_events": 3005,
+            "units_sold": 618,
+            "item_revenue_usd": 11104.0,
+            "revenue_share": 0.03596425598621543
+          },
+          {
+            "key": "Clearance",
+            "item_view_events": 0,
+            "item_add_to_cart_events": 286,
+            "item_checkout_events": 3538,
+            "units_sold": 816,
+            "item_revenue_usd": 10281.0,
+            "revenue_share": 0.03329867757513336
+          }
+        ],
+        "top_products": [
+          {
+            "key": "Google Zip Hoodie F/C",
+            "item_view_events": 0,
+            "item_add_to_cart_events": 0,
+            "item_checkout_events": 986,
+            "units_sold": 208,
+            "item_revenue_usd": 10488.0,
+            "revenue_share": 0.07161195171245971
+          },
+          {
+            "key": "Google Badge Heavyweight Pullover Black",
+            "item_view_events": 0,
+            "item_add_to_cart_events": 0,
+            "item_checkout_events": 526,
+            "units_sold": 176,
+            "item_revenue_usd": 8490.0,
+            "revenue_share": 0.057969629103621564
+          },
+          {
+            "key": "Google Men's Tech Fleece Grey",
+            "item_view_events": 0,
+            "item_add_to_cart_events": 0,
+            "item_checkout_events": 463,
+            "units_sold": 107,
+            "item_revenue_usd": 7886.0,
+            "revenue_share": 0.053845523570219045
+          },
+          {
+            "key": "Google Crewneck Sweatshirt Green",
+            "item_view_events": 0,
+            "item_add_to_cart_events": 0,
+            "item_checkout_events": 733,
+            "units_sold": 155,
+            "item_revenue_usd": 7095.0,
+            "revenue_share": 0.04844458403889223
+          },
+          {
+            "key": "Google Men's Tech Fleece Vest Charcoal",
+            "item_view_events": 0,
+            "item_add_to_cart_events": 0,
+            "item_checkout_events": 314,
+            "units_sold": 79,
+            "item_revenue_usd": 5234.0,
+            "revenue_share": 0.03573769596329273
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "S3",
+      "case": "TC3.4",
+      "question": "Vận hành: ngày nào doanh thu bất thường, do kinh doanh hay do dữ liệu?",
+      "input": "Xu hướng theo ngày (đơn hàng, doanh thu) + ghi chú khoảng thiếu dữ liệu",
+      "expected": "Phát hiện các ngày 0 đơn (khớp SQL) và đoạn cuối kỳ sụt mạnh; dashboard gắn ghi chú data gap",
+      "actual": "11 ngày 0 đơn (01/11, 02/11…10/11, 31/01/2021), đều nằm trong 2 khoảng data gap; 26–31/01/2021 trung bình 358 USD/ngày so với trung vị 3,239 USD/ngày; ghi chú hiển thị",
+      "status": "PASS",
+      "evidence": {
+        "zero_order_days": [
+          "2020-11-01",
+          "2020-11-02",
+          "2020-11-03",
+          "2020-11-04",
+          "2020-11-05",
+          "2020-11-06",
+          "2020-11-07",
+          "2020-11-08",
+          "2020-11-09",
+          "2020-11-10",
+          "2021-01-31"
+        ]
+      }
+    },
+    {
+      "scenario": "S3",
+      "case": "TC3.5",
+      "question": "Mọi vai trò: con số CR trên dashboard lấy từ đâu, có khớp kho không?",
+      "input": "Truy vết số liệu: CR, 12/2020, Organic Search, mobile",
+      "expected": "Tử số/mẫu số trên UI = SQL kiểm chứng trên Core với cùng bộ lọc",
+      "actual": "294/20,346 = 1.445%; SQL 294/20,346",
+      "status": "PASS",
+      "evidence": {}
+    }
+  ],
+  "passed": 13,
+  "total": 13,
+  "status": "PASS"
+}

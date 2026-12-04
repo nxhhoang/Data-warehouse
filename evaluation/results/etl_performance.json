@@ -1,0 +1,219 @@
+{
+  "environment": {
+    "recorded_at": "2026-12-03T22:51:58+07:00",
+    "os": "Darwin 25.6.0 (arm64)",
+    "python": "3.12.13",
+    "cpu_count": 8,
+    "cpu": "Apple M1",
+    "ram_gib": 16.0,
+    "apache_beam": "2.78.0",
+    "google.cloud.bigquery": "3.47.0",
+    "pandas": "3.1.2",
+    "streamlit": "1.68.0"
+  },
+  "A_replay92": {
+    "days_with_timing": 91,
+    "days_without_timing": [
+      "20201101"
+    ],
+    "events_timed": 4264312,
+    "seconds_timed": 12101,
+    "hours_timed": 3.36,
+    "events_all_92_days": 4295584,
+    "mean_seconds_per_day": 133.0,
+    "median_seconds_per_day": 123.0,
+    "overall_events_per_s": 352.4,
+    "slowest_day": {
+      "day": "20201208",
+      "events": 92199,
+      "valid": 92198,
+      "seconds": 232,
+      "attempt": 1,
+      "events_per_s": 397.4,
+      "extract_bytes_mib": 75.5,
+      "setup_s": 6.2,
+      "extract_publish_s": 121.9,
+      "collect_transform_verify_load_s": 104.3,
+      "teardown_s": 0.0
+    },
+    "fastest_day": {
+      "day": "20201226",
+      "events": 22121,
+      "valid": 22120,
+      "seconds": 70,
+      "attempt": 1,
+      "events_per_s": 316.0,
+      "extract_bytes_mib": 17.78,
+      "setup_s": 6.1,
+      "extract_publish_s": 30.6,
+      "collect_transform_verify_load_s": 33.2,
+      "teardown_s": 0.1
+    },
+    "fit_seconds_per_1k_events": 2.556,
+    "fit_fixed_overhead_s": 13.2,
+    "fit_r2": 0.901,
+    "estimate_1M_events_single_batch_s": 2569,
+    "estimate_1M_events_at_observed_rate_s": 2838,
+    "stage_mean_seconds": {
+      "setup_s": 5.9,
+      "extract_publish_s": 62.7,
+      "collect_transform_verify_load_s": 64.5,
+      "teardown_s": 0.1
+    },
+    "days_with_stage_breakdown": 91,
+    "status": "INFO"
+  },
+  "B_transform_directrunner": {
+    "rows": [
+      {
+        "events": 1000,
+        "seconds": 3.02,
+        "events_per_s": 331.1,
+        "peak_rss_mib": 215.0,
+        "valid": 1000,
+        "dropped": 0,
+        "dead_letter": 0,
+        "accounting": "PASS"
+      },
+      {
+        "events": 10000,
+        "seconds": 5.24,
+        "events_per_s": 1908.4,
+        "peak_rss_mib": 423.1,
+        "valid": 10000,
+        "dropped": 0,
+        "dead_letter": 0,
+        "accounting": "PASS"
+      },
+      {
+        "events": 56741,
+        "seconds": 20.36,
+        "events_per_s": 2786.9,
+        "peak_rss_mib": 1492.4,
+        "valid": 56741,
+        "dropped": 0,
+        "dead_letter": 0,
+        "accounting": "PASS"
+      },
+      {
+        "events": 113482,
+        "seconds": 40.58,
+        "events_per_s": 2796.5,
+        "peak_rss_mib": 2414.9,
+        "valid": 113482,
+        "dropped": 0,
+        "dead_letter": 0,
+        "accounting": "PASS"
+      }
+    ],
+    "fit_seconds_per_1k_events": 0.336,
+    "fit_fixed_overhead_s": 2.1,
+    "estimate_1M_events_s": 338,
+    "status": "PASS"
+  },
+  "C_load_bigquery": {
+    "events_loaded": 56741,
+    "seconds_incl_dataset_create": 35.57,
+    "table_rows": 56741,
+    "table_mib": 32.7,
+    "events_per_s": 1595.2,
+    "status": "PASS",
+    "scratch_dataset_deleted": true
+  },
+  "D_dbt_full_refresh": {
+    "command": "dbt run --full-refresh",
+    "wall_s": 65.15,
+    "dbt_elapsed_s": 60.31,
+    "models": 19,
+    "models_pass": 19,
+    "by_layer": {
+      "staging": {
+        "models": 3,
+        "seconds_sum": 5.18,
+        "bytes_mib": 0.0
+      },
+      "core": {
+        "models": 12,
+        "seconds_sum": 94.88,
+        "bytes_mib": 20495.9
+      },
+      "marts": {
+        "models": 4,
+        "seconds_sum": 17.38,
+        "bytes_mib": 465.0
+      }
+    },
+    "slowest": [
+      {
+        "model": "fct_events",
+        "layer": "core",
+        "status": "SUCCESS",
+        "seconds": 13.37,
+        "bytes_processed_mib": 1866.4,
+        "rows_affected": 4294678
+      },
+      {
+        "model": "fct_sessions",
+        "layer": "core",
+        "status": "SUCCESS",
+        "seconds": 11.48,
+        "bytes_processed_mib": 1852.9,
+        "rows_affected": 360129
+      },
+      {
+        "model": "fct_item_events",
+        "layer": "core",
+        "status": "SUCCESS",
+        "seconds": 9.16,
+        "bytes_processed_mib": 1829.6,
+        "rows_affected": 3823016
+      }
+    ],
+    "load_strategy": "full refresh (table materialisation); raw layer is appended per day",
+    "status": "PASS"
+  },
+  "E_resilience": {
+    "driver_failures": [
+      {
+        "day": "20201124",
+        "attempt": 1,
+        "seconds": 309,
+        "driver_log": "all.run1.out"
+      },
+      {
+        "day": "20201124",
+        "attempt": 2,
+        "seconds": 258,
+        "driver_log": "all.run1.out"
+      },
+      {
+        "day": "20201125",
+        "attempt": 1,
+        "seconds": 1161,
+        "driver_log": "all.run1.out"
+      }
+    ],
+    "incidents": [
+      {
+        "day": "20201101",
+        "what": "attempts 1-2 stopped at start: publisher ImportError (google.cloud.pubsub_v1 missing in the venv)",
+        "recovery": "installed a Beam/Pub/Sub venv, re-ran the day manually; checkpoint 31,272 = 31,258 + 14 + 0",
+        "automatic": false
+      },
+      {
+        "day": "20201124",
+        "what": "attempt 1 failed after 309 s, attempt 2 after 258 s: collector '504 Deadline Exceeded' on pull/ack",
+        "recovery": "root cause = ~25 orphan emulators on port 8085 (watch_resources.py cannot stop processes on macOS). Killed orphans, added cleanup to the driver, re-ran: OK in 181 s",
+        "automatic": false
+      },
+      {
+        "day": "20201125",
+        "what": "attempt 1 failed after 1,161 s ('503 failed to connect' after the 600 s client retry); attempt 2 interrupted for the fix",
+        "recovery": "same fix, re-ran: OK in 171 s",
+        "automatic": false
+      }
+    ],
+    "in_code_retries": "publisher retries publish errors and routes to the DLQ topic; collector retries pull/ack before failing; the day driver retries a failed day once. A failed day is never loaded (verify gate), so no partial table exists.",
+    "status": "INFO"
+  }
+}

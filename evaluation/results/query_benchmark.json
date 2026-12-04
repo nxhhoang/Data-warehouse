@@ -1,0 +1,621 @@
+{
+  "environment": {
+    "recorded_at": "2026-12-03T23:04:11+07:00",
+    "os": "Darwin 25.6.0 (arm64)",
+    "python": "3.12.13",
+    "cpu_count": 8,
+    "cpu": "Apple M1",
+    "ram_gib": 16.0,
+    "apache_beam": "2.78.0",
+    "google.cloud.bigquery": "3.47.0",
+    "pandas": "3.1.2",
+    "streamlit": "1.68.0"
+  },
+  "runs_per_query": 3,
+  "cache": "disabled",
+  "rows": [
+    {
+      "window": "92 days",
+      "query": "Q1 Daily overview",
+      "olap_op": "Roll-up (event -> session -> day)",
+      "layer": "Raw",
+      "dry_run_mib": 1055.41,
+      "within_project_guard_128MiB": false,
+      "latency_s_median": 4.921,
+      "latency_s_runs": [
+        7.239,
+        4.921,
+        4.855
+      ],
+      "server_ms_median": 3431,
+      "dry_run_guard_s_median": 2.892,
+      "bytes_processed_mib": 1055.41,
+      "bytes_billed_mib": 1056.0,
+      "slot_ms": 30294,
+      "result_rows": 92,
+      "under_3s": false
+    },
+    {
+      "window": "92 days",
+      "query": "Q1 Daily overview",
+      "olap_op": "Roll-up (event -> session -> day)",
+      "layer": "Core",
+      "dry_run_mib": 8.24,
+      "within_project_guard_128MiB": true,
+      "latency_s_median": 1.782,
+      "latency_s_runs": [
+        1.804,
+        1.597,
+        1.782
+      ],
+      "server_ms_median": 220,
+      "dry_run_guard_s_median": 0.51,
+      "bytes_processed_mib": 8.24,
+      "bytes_billed_mib": 20.0,
+      "slot_ms": 31,
+      "result_rows": 92,
+      "under_3s": true
+    },
+    {
+      "window": "92 days",
+      "query": "Q1 Daily overview",
+      "olap_op": "Roll-up (event -> session -> day)",
+      "layer": "Mart",
+      "dry_run_mib": 1.95,
+      "within_project_guard_128MiB": true,
+      "latency_s_median": 1.409,
+      "latency_s_runs": [
+        1.409,
+        1.437,
+        1.386
+      ],
+      "server_ms_median": 163,
+      "dry_run_guard_s_median": 0.496,
+      "bytes_processed_mib": 1.95,
+      "bytes_billed_mib": 20.0,
+      "slot_ms": 18,
+      "result_rows": 92,
+      "under_3s": true
+    },
+    {
+      "window": "92 days",
+      "query": "Q1 Daily overview",
+      "olap_op": "Roll-up (event -> session -> day)",
+      "layer": "KPI view",
+      "dry_run_mib": 11.2,
+      "within_project_guard_128MiB": true,
+      "latency_s_median": 1.727,
+      "latency_s_runs": [
+        1.526,
+        1.728,
+        1.727
+      ],
+      "server_ms_median": 241,
+      "dry_run_guard_s_median": 0.591,
+      "bytes_processed_mib": 11.2,
+      "bytes_billed_mib": 50.0,
+      "slot_ms": 122,
+      "result_rows": 92,
+      "under_3s": true
+    },
+    {
+      "window": "92 days",
+      "query": "Q2 Channel comparison",
+      "olap_op": "Slice by channel + derived KPIs",
+      "layer": "Core",
+      "dry_run_mib": 13.74,
+      "within_project_guard_128MiB": true,
+      "latency_s_median": 1.7,
+      "latency_s_runs": [
+        1.744,
+        1.7,
+        1.393
+      ],
+      "server_ms_median": 315,
+      "dry_run_guard_s_median": 0.521,
+      "bytes_processed_mib": 13.74,
+      "bytes_billed_mib": 30.0,
+      "slot_ms": 44,
+      "result_rows": 7,
+      "under_3s": true
+    },
+    {
+      "window": "92 days",
+      "query": "Q2 Channel comparison",
+      "olap_op": "Slice by channel + derived KPIs",
+      "layer": "Mart",
+      "dry_run_mib": 2.93,
+      "within_project_guard_128MiB": true,
+      "latency_s_median": 1.627,
+      "latency_s_runs": [
+        1.242,
+        1.636,
+        1.627
+      ],
+      "server_ms_median": 255,
+      "dry_run_guard_s_median": 0.815,
+      "bytes_processed_mib": 2.93,
+      "bytes_billed_mib": 30.0,
+      "slot_ms": 30,
+      "result_rows": 7,
+      "under_3s": true
+    },
+    {
+      "window": "92 days",
+      "query": "Q2 Channel comparison",
+      "olap_op": "Slice by channel + derived KPIs",
+      "layer": "KPI view",
+      "dry_run_mib": 11.69,
+      "within_project_guard_128MiB": true,
+      "latency_s_median": 2.067,
+      "latency_s_runs": [
+        2.067,
+        1.599,
+        2.094
+      ],
+      "server_ms_median": 246,
+      "dry_run_guard_s_median": 0.681,
+      "bytes_processed_mib": 11.69,
+      "bytes_billed_mib": 50.0,
+      "slot_ms": 94,
+      "result_rows": 7,
+      "under_3s": true
+    },
+    {
+      "window": "92 days",
+      "query": "Q3 Funnel by device",
+      "olap_op": "Dice by device, 6 funnel steps",
+      "layer": "Raw",
+      "dry_run_mib": 984.07,
+      "within_project_guard_128MiB": false,
+      "latency_s_median": 5.372,
+      "latency_s_runs": [
+        4.713,
+        5.763,
+        5.372
+      ],
+      "server_ms_median": 3518,
+      "dry_run_guard_s_median": 3.379,
+      "bytes_processed_mib": 984.07,
+      "bytes_billed_mib": 985.0,
+      "slot_ms": 12641,
+      "result_rows": 3,
+      "under_3s": false
+    },
+    {
+      "window": "92 days",
+      "query": "Q3 Funnel by device",
+      "olap_op": "Dice by device, 6 funnel steps",
+      "layer": "Core",
+      "dry_run_mib": 21.99,
+      "within_project_guard_128MiB": true,
+      "latency_s_median": 1.882,
+      "latency_s_runs": [
+        1.759,
+        1.882,
+        1.9
+      ],
+      "server_ms_median": 258,
+      "dry_run_guard_s_median": 0.534,
+      "bytes_processed_mib": 21.99,
+      "bytes_billed_mib": 30.0,
+      "slot_ms": 83,
+      "result_rows": 3,
+      "under_3s": true
+    },
+    {
+      "window": "92 days",
+      "query": "Q3 Funnel by device",
+      "olap_op": "Dice by device, 6 funnel steps",
+      "layer": "Mart",
+      "dry_run_mib": 3.91,
+      "within_project_guard_128MiB": true,
+      "latency_s_median": 1.503,
+      "latency_s_runs": [
+        1.549,
+        1.503,
+        1.503
+      ],
+      "server_ms_median": 246,
+      "dry_run_guard_s_median": 0.477,
+      "bytes_processed_mib": 3.91,
+      "bytes_billed_mib": 30.0,
+      "slot_ms": 28,
+      "result_rows": 3,
+      "under_3s": true
+    },
+    {
+      "window": "92 days",
+      "query": "Q3 Funnel by device",
+      "olap_op": "Dice by device, 6 funnel steps",
+      "layer": "KPI view",
+      "dry_run_mib": 4.4,
+      "within_project_guard_128MiB": true,
+      "latency_s_median": 1.763,
+      "latency_s_runs": [
+        2.083,
+        1.763,
+        1.474
+      ],
+      "server_ms_median": 265,
+      "dry_run_guard_s_median": 0.767,
+      "bytes_processed_mib": 4.4,
+      "bytes_billed_mib": 40.0,
+      "slot_ms": 33,
+      "result_rows": 3,
+      "under_3s": true
+    },
+    {
+      "window": "92 days",
+      "query": "Q4 Top products",
+      "olap_op": "Drill-down category -> product",
+      "layer": "Raw",
+      "dry_run_mib": 385.95,
+      "within_project_guard_128MiB": false,
+      "latency_s_median": 4.971,
+      "latency_s_runs": [
+        5.765,
+        4.971,
+        4.584
+      ],
+      "server_ms_median": 3461,
+      "dry_run_guard_s_median": 3.32,
+      "bytes_processed_mib": 385.95,
+      "bytes_billed_mib": 386.0,
+      "slot_ms": 7522,
+      "result_rows": 20,
+      "under_3s": false
+    },
+    {
+      "window": "92 days",
+      "query": "Q4 Top products",
+      "olap_op": "Drill-down category -> product",
+      "layer": "Core",
+      "dry_run_mib": 0.48,
+      "within_project_guard_128MiB": true,
+      "latency_s_median": 1.491,
+      "latency_s_runs": [
+        1.491,
+        1.767,
+        1.346
+      ],
+      "server_ms_median": 250,
+      "dry_run_guard_s_median": 0.521,
+      "bytes_processed_mib": 0.48,
+      "bytes_billed_mib": 30.0,
+      "slot_ms": 20,
+      "result_rows": 20,
+      "under_3s": true
+    },
+    {
+      "window": "92 days",
+      "query": "Q4 Top products",
+      "olap_op": "Drill-down category -> product",
+      "layer": "Mart",
+      "dry_run_mib": 1.6,
+      "within_project_guard_128MiB": true,
+      "latency_s_median": 1.669,
+      "latency_s_runs": [
+        1.42,
+        1.739,
+        1.669
+      ],
+      "server_ms_median": 177,
+      "dry_run_guard_s_median": 0.465,
+      "bytes_processed_mib": 1.6,
+      "bytes_billed_mib": 30.0,
+      "slot_ms": 27,
+      "result_rows": 20,
+      "under_3s": true
+    },
+    {
+      "window": "92 days",
+      "query": "Q5 Month x channel ROLLUP",
+      "olap_op": "ROLLUP with subtotals",
+      "layer": "Core",
+      "dry_run_mib": 8.25,
+      "within_project_guard_128MiB": true,
+      "latency_s_median": 1.406,
+      "latency_s_runs": [
+        1.378,
+        1.441,
+        1.406
+      ],
+      "server_ms_median": 213,
+      "dry_run_guard_s_median": 0.491,
+      "bytes_processed_mib": 8.25,
+      "bytes_billed_mib": 30.0,
+      "slot_ms": 56,
+      "result_rows": 25,
+      "under_3s": true
+    },
+    {
+      "window": "92 days",
+      "query": "Q5 Month x channel ROLLUP",
+      "olap_op": "ROLLUP with subtotals",
+      "layer": "Mart",
+      "dry_run_mib": 1.96,
+      "within_project_guard_128MiB": true,
+      "latency_s_median": 1.569,
+      "latency_s_runs": [
+        2.096,
+        1.414,
+        1.569
+      ],
+      "server_ms_median": 192,
+      "dry_run_guard_s_median": 0.462,
+      "bytes_processed_mib": 1.96,
+      "bytes_billed_mib": 30.0,
+      "slot_ms": 24,
+      "result_rows": 25,
+      "under_3s": true
+    },
+    {
+      "window": "92 days",
+      "query": "Q6 Country x device CR",
+      "olap_op": "Slice & dice on two dimensions",
+      "layer": "Core",
+      "dry_run_mib": 11.02,
+      "within_project_guard_128MiB": true,
+      "latency_s_median": 1.521,
+      "latency_s_runs": [
+        1.525,
+        1.337,
+        1.521
+      ],
+      "server_ms_median": 323,
+      "dry_run_guard_s_median": 0.5,
+      "bytes_processed_mib": 11.02,
+      "bytes_billed_mib": 40.0,
+      "slot_ms": 59,
+      "result_rows": 20,
+      "under_3s": true
+    }
+  ],
+  "by_layer": {
+    "Raw": {
+      "queries": 3,
+      "median_latency_s": 4.971,
+      "max_latency_s": 5.372,
+      "mean_mib": 808.48,
+      "max_mib": 1055.41
+    },
+    "Core": {
+      "queries": 6,
+      "median_latency_s": 1.7,
+      "max_latency_s": 1.882,
+      "mean_mib": 10.62,
+      "max_mib": 21.99
+    },
+    "Mart": {
+      "queries": 5,
+      "median_latency_s": 1.569,
+      "max_latency_s": 1.669,
+      "mean_mib": 2.47,
+      "max_mib": 3.91
+    },
+    "KPI view": {
+      "queries": 3,
+      "median_latency_s": 1.763,
+      "max_latency_s": 2.067,
+      "mean_mib": 9.1,
+      "max_mib": 11.69
+    }
+  },
+  "consistency": [
+    {
+      "window": "92 days",
+      "query": "Q1 Daily overview",
+      "layer": "Raw",
+      "reference": "Mart",
+      "totals": {
+        "sessions": 360129.0,
+        "orders": 4466.0,
+        "revenue": 308830.0
+      },
+      "differences": {},
+      "status": "PASS"
+    },
+    {
+      "window": "92 days",
+      "query": "Q1 Daily overview",
+      "layer": "Core",
+      "reference": "Mart",
+      "totals": {
+        "sessions": 360129.0,
+        "orders": 4466.0,
+        "revenue": 308830.0
+      },
+      "differences": {},
+      "status": "PASS"
+    },
+    {
+      "window": "92 days",
+      "query": "Q1 Daily overview",
+      "layer": "Mart",
+      "reference": "Mart",
+      "totals": {
+        "sessions": 360129.0,
+        "orders": 4466.0,
+        "revenue": 308830.0
+      },
+      "differences": {},
+      "status": "PASS"
+    },
+    {
+      "window": "92 days",
+      "query": "Q1 Daily overview",
+      "layer": "KPI view",
+      "reference": "Mart",
+      "totals": {
+        "sessions": 360129.0,
+        "orders": 4466.0,
+        "revenue": 308830.0
+      },
+      "differences": {},
+      "status": "PASS"
+    },
+    {
+      "window": "92 days",
+      "query": "Q2 Channel comparison",
+      "layer": "Core",
+      "reference": "Mart",
+      "totals": {
+        "sessions": 360129.0,
+        "revenue": 308830.0
+      },
+      "differences": {},
+      "status": "PASS"
+    },
+    {
+      "window": "92 days",
+      "query": "Q2 Channel comparison",
+      "layer": "Mart",
+      "reference": "Mart",
+      "totals": {
+        "sessions": 360129.0,
+        "revenue": 308830.0
+      },
+      "differences": {},
+      "status": "PASS"
+    },
+    {
+      "window": "92 days",
+      "query": "Q2 Channel comparison",
+      "layer": "KPI view",
+      "reference": "Mart",
+      "totals": {
+        "sessions": 360129.0,
+        "revenue": 308830.0
+      },
+      "differences": {},
+      "status": "PASS"
+    },
+    {
+      "window": "92 days",
+      "query": "Q3 Funnel by device",
+      "layer": "Raw",
+      "reference": "Mart",
+      "totals": {
+        "view_item": 77020.0,
+        "add_to_cart": 15188.0,
+        "begin_checkout": 11106.0,
+        "shipping": 11105.0,
+        "payment": 6815.0,
+        "purchase": 4044.0
+      },
+      "differences": {},
+      "status": "PASS"
+    },
+    {
+      "window": "92 days",
+      "query": "Q3 Funnel by device",
+      "layer": "Core",
+      "reference": "Mart",
+      "totals": {
+        "view_item": 77020.0,
+        "add_to_cart": 15188.0,
+        "begin_checkout": 11106.0,
+        "shipping": 11105.0,
+        "payment": 6815.0,
+        "purchase": 4044.0
+      },
+      "differences": {},
+      "status": "PASS"
+    },
+    {
+      "window": "92 days",
+      "query": "Q3 Funnel by device",
+      "layer": "Mart",
+      "reference": "Mart",
+      "totals": {
+        "view_item": 77020.0,
+        "add_to_cart": 15188.0,
+        "begin_checkout": 11106.0,
+        "shipping": 11105.0,
+        "payment": 6815.0,
+        "purchase": 4044.0
+      },
+      "differences": {},
+      "status": "PASS"
+    },
+    {
+      "window": "92 days",
+      "query": "Q3 Funnel by device",
+      "layer": "KPI view",
+      "reference": "Mart",
+      "totals": {
+        "view_item": 77020.0,
+        "add_to_cart": 15188.0,
+        "begin_checkout": 11106.0,
+        "shipping": 11105.0,
+        "payment": 6815.0,
+        "purchase": 4044.0
+      },
+      "differences": {},
+      "status": "PASS"
+    },
+    {
+      "window": "92 days",
+      "query": "Q5 Month x channel ROLLUP",
+      "layer": "Core",
+      "reference": "Mart",
+      "totals": {
+        "sessions": 1080387.0,
+        "revenue": 926490.0
+      },
+      "differences": {},
+      "status": "PASS"
+    },
+    {
+      "window": "92 days",
+      "query": "Q5 Month x channel ROLLUP",
+      "layer": "Mart",
+      "reference": "Mart",
+      "totals": {
+        "sessions": 1080387.0,
+        "revenue": 926490.0
+      },
+      "differences": {},
+      "status": "PASS"
+    }
+  ],
+  "storage": {
+    "datasets": [
+      {
+        "dataset": "marketing_dss_raw",
+        "objects": 92,
+        "rows": 4294678,
+        "size_mib": 2240.4
+      },
+      {
+        "dataset": "core",
+        "objects": 12,
+        "rows": 8766875,
+        "size_mib": 1001.4
+      },
+      {
+        "dataset": "marts",
+        "objects": 4,
+        "rows": 1094924,
+        "size_mib": 88.9
+      },
+      {
+        "dataset": "staging",
+        "objects": 3,
+        "rows": 0,
+        "size_mib": 0.0
+      },
+      {
+        "dataset": "kpi",
+        "objects": 3,
+        "rows": 0,
+        "size_mib": 0.0
+      }
+    ],
+    "total_mib": 3330.7,
+    "sandbox_limit_gib": 10,
+    "used_pct_of_10GiB": 32.5
+  },
+  "status": "PASS"
+}

@@ -1,0 +1,565 @@
+{
+  "environment": {
+    "recorded_at": "2026-12-03T22:45:59+07:00",
+    "os": "Darwin 25.6.0 (arm64)",
+    "python": "3.12.13",
+    "cpu_count": 8,
+    "cpu": "Apple M1",
+    "ram_gib": 16.0,
+    "apache_beam": "2.78.0",
+    "google.cloud.bigquery": "3.47.0",
+    "pandas": "3.1.2",
+    "streamlit": "1.68.0"
+  },
+  "A_existing_tests": {
+    "tests": 57,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 57,
+    "elapsed_s": 3.47,
+    "files": [
+      "tests/test_pipeline_transforms.py",
+      "tests/test_replay_output.py",
+      "tests/test_raw_load.py",
+      "tests/test_collect_broker_replay.py",
+      "tests/test_publisher.py",
+      "tests/test_replay_script.py",
+      "tests/test_item_revenue_reconciliation_sql.py",
+      "tests/test_report_kpi_sql.py"
+    ],
+    "status": "PASS"
+  },
+  "B_fixture_accounting": {
+    "expected_events": 9,
+    "valid_events": 4,
+    "dead_letter_events": 2,
+    "dropped_quality_events": 3,
+    "accounted_events": 9,
+    "difference": 0,
+    "complete": true,
+    "input": "tests/fixtures/ga4_events_sample.jsonl",
+    "seconds": 3.07,
+    "quality_rules": [
+      "duplicate_event",
+      "missing_session_id",
+      "negative_or_zero_revenue",
+      "purchase_without_transaction_id"
+    ],
+    "dead_letter_reasons": [
+      "json_parse: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+      "missing_or_invalid: event_date"
+    ],
+    "expected_documented": {
+      "valid": 4,
+      "dead_letter": 2,
+      "quality_log_rows": 4
+    },
+    "status": "PASS"
+  },
+  "C_replay92_checkpoints": {
+    "days_checked": 92,
+    "days_with_checkpoint": 92,
+    "days_pass": 92,
+    "totals": {
+      "public_rows": 4295584,
+      "expected": 4295584,
+      "valid": 4294678,
+      "dropped": 906,
+      "dead_letter": 0,
+      "raw_rows": 4294678,
+      "fct_events_rows": 4294678
+    },
+    "by_month": {
+      "202011": {
+        "days": 30,
+        "expected": 1472712,
+        "valid": 1472200,
+        "dropped": 512,
+        "dead_letter": 0
+      },
+      "202012": {
+        "days": 31,
+        "expected": 1612725,
+        "valid": 1612631,
+        "dropped": 94,
+        "dead_letter": 0
+      },
+      "202101": {
+        "days": 31,
+        "expected": 1210147,
+        "valid": 1209847,
+        "dropped": 300,
+        "dead_letter": 0
+      }
+    },
+    "status": "PASS"
+  },
+  "D_layer_reconciliation": {
+    "values": {
+      "raw_events": 4294678,
+      "stg_events": 4294678,
+      "stg_valid_orders": 4466,
+      "stg_valid_order_keys": 4466,
+      "stg_revenue": 308830.0,
+      "fct_events": 4294678,
+      "fct_events_sessions": 360129,
+      "fct_sessions": 360129,
+      "fct_sessions_orders": 4466,
+      "fct_sessions_revenue": 308830.0,
+      "sessions_with_purchase": 4044,
+      "fct_items_orders": 4466,
+      "fct_item_revenue": 308751.0,
+      "mart_sessions": 360129,
+      "mart_orders": 4466,
+      "mart_revenue": 308830.0,
+      "mart_purchasing_sessions": 4044,
+      "mart_item_revenue": 308751.0,
+      "mart_event_counts": 4294678,
+      "kpi_sessions": 360129,
+      "kpi_orders": 4466,
+      "kpi_revenue": 308830.0,
+      "kpi_funnel_sessions": 360129,
+      "kpi_traffic_sessions": 360129
+    },
+    "checks": [
+      {
+        "measure": "events: raw -> staging -> fct_events -> mart_event_counts",
+        "raw_events": 4294678,
+        "stg_events": 4294678,
+        "fct_events": 4294678,
+        "mart_event_counts": 4294678,
+        "status": "PASS"
+      },
+      {
+        "measure": "sessions: fct_events -> fct_sessions -> marts -> 3 KPI views",
+        "fct_events_sessions": 360129,
+        "fct_sessions": 360129,
+        "mart_sessions": 360129,
+        "kpi_sessions": 360129,
+        "kpi_funnel_sessions": 360129,
+        "kpi_traffic_sessions": 360129,
+        "status": "PASS"
+      },
+      {
+        "measure": "valid orders: staging -> fct_sessions -> fct_purchase_items -> mart -> KPI",
+        "stg_valid_orders": 4466,
+        "stg_valid_order_keys": 4466,
+        "fct_sessions_orders": 4466,
+        "fct_items_orders": 4466,
+        "mart_orders": 4466,
+        "kpi_orders": 4466,
+        "status": "PASS"
+      },
+      {
+        "measure": "purchasing sessions: fct_sessions -> mart",
+        "sessions_with_purchase": 4044,
+        "mart_purchasing_sessions": 4044,
+        "status": "PASS"
+      },
+      {
+        "measure": "order revenue USD: staging -> fct_sessions -> mart -> KPI",
+        "stg_revenue": 308830.0,
+        "fct_sessions_revenue": 308830.0,
+        "mart_revenue": 308830.0,
+        "kpi_revenue": 308830.0,
+        "status": "PASS"
+      },
+      {
+        "measure": "item revenue USD: fct_purchase_items -> mart_product_performance",
+        "fct_item_revenue": 308751.0,
+        "mart_item_revenue": 308751.0,
+        "status": "PASS"
+      }
+    ],
+    "status": "PASS"
+  },
+  "E_keys": {
+    "primary_keys": [
+      {
+        "table": "core.fct_events",
+        "key": "event_id",
+        "rows": 4294678,
+        "duplicate_keys": 0,
+        "null_keys": 0,
+        "status": "PASS"
+      },
+      {
+        "table": "core.fct_sessions",
+        "key": "session_id",
+        "rows": 360129,
+        "duplicate_keys": 0,
+        "null_keys": 0,
+        "status": "PASS"
+      },
+      {
+        "table": "core.fct_item_events",
+        "key": "item_event_id",
+        "rows": 3823016,
+        "duplicate_keys": 0,
+        "null_keys": 0,
+        "status": "PASS"
+      },
+      {
+        "table": "core.fct_purchase_items",
+        "key": "purchase_item_id",
+        "rows": 13274,
+        "duplicate_keys": 0,
+        "null_keys": 0,
+        "status": "PASS"
+      },
+      {
+        "table": "core.dim_date",
+        "key": "date_key",
+        "rows": 93,
+        "duplicate_keys": 0,
+        "null_keys": 0,
+        "status": "PASS"
+      },
+      {
+        "table": "core.dim_user",
+        "key": "user_key",
+        "rows": 270155,
+        "duplicate_keys": 0,
+        "null_keys": 0,
+        "status": "PASS"
+      },
+      {
+        "table": "core.dim_user",
+        "key": "user_pseudo_id",
+        "rows": 270155,
+        "duplicate_keys": 0,
+        "null_keys": 0,
+        "status": "PASS"
+      },
+      {
+        "table": "core.dim_product",
+        "key": "product_key",
+        "rows": 1375,
+        "duplicate_keys": 0,
+        "null_keys": 0,
+        "status": "PASS"
+      },
+      {
+        "table": "core.dim_traffic_source",
+        "key": "traffic_source_key",
+        "rows": 253,
+        "duplicate_keys": 0,
+        "null_keys": 0,
+        "status": "PASS"
+      },
+      {
+        "table": "core.dim_device",
+        "key": "device_key",
+        "rows": 391,
+        "duplicate_keys": 0,
+        "null_keys": 0,
+        "status": "PASS"
+      },
+      {
+        "table": "core.dim_geo",
+        "key": "geo_key",
+        "rows": 978,
+        "duplicate_keys": 0,
+        "null_keys": 0,
+        "status": "PASS"
+      },
+      {
+        "table": "core.dim_page",
+        "key": "page_key",
+        "rows": 2515,
+        "duplicate_keys": 0,
+        "null_keys": 0,
+        "status": "PASS"
+      },
+      {
+        "table": "core.dim_event",
+        "key": "event_key",
+        "rows": 18,
+        "duplicate_keys": 0,
+        "null_keys": 0,
+        "status": "PASS"
+      }
+    ],
+    "foreign_keys": [
+      {
+        "fact": "core.fct_sessions",
+        "fk": "date_key",
+        "dimension": "dim_date",
+        "rows": 360129,
+        "orphans": 0,
+        "unknown_member_rows": 0,
+        "unknown_pct": 0.0,
+        "status": "PASS"
+      },
+      {
+        "fact": "core.fct_sessions",
+        "fk": "user_key",
+        "dimension": "dim_user",
+        "rows": 360129,
+        "orphans": 0,
+        "unknown_member_rows": 0,
+        "unknown_pct": 0.0,
+        "status": "PASS"
+      },
+      {
+        "fact": "core.fct_sessions",
+        "fk": "device_key",
+        "dimension": "dim_device",
+        "rows": 360129,
+        "orphans": 0,
+        "unknown_member_rows": 0,
+        "unknown_pct": 0.0,
+        "status": "PASS"
+      },
+      {
+        "fact": "core.fct_sessions",
+        "fk": "geo_key",
+        "dimension": "dim_geo",
+        "rows": 360129,
+        "orphans": 0,
+        "unknown_member_rows": 0,
+        "unknown_pct": 0.0,
+        "status": "PASS"
+      },
+      {
+        "fact": "core.fct_sessions",
+        "fk": "landing_page_key",
+        "dimension": "dim_page",
+        "rows": 360129,
+        "orphans": 0,
+        "unknown_member_rows": 0,
+        "unknown_pct": 0.0,
+        "status": "PASS"
+      },
+      {
+        "fact": "core.fct_sessions",
+        "fk": "session_source_key",
+        "dimension": "dim_traffic_source",
+        "rows": 360129,
+        "orphans": 0,
+        "unknown_member_rows": 0,
+        "unknown_pct": 0.0,
+        "status": "PASS"
+      },
+      {
+        "fact": "core.fct_sessions",
+        "fk": "user_source_key",
+        "dimension": "dim_traffic_source",
+        "rows": 360129,
+        "orphans": 0,
+        "unknown_member_rows": 0,
+        "unknown_pct": 0.0,
+        "status": "PASS"
+      },
+      {
+        "fact": "core.fct_events",
+        "fk": "date_key",
+        "dimension": "dim_date",
+        "rows": 4294678,
+        "orphans": 0,
+        "unknown_member_rows": 0,
+        "unknown_pct": 0.0,
+        "status": "PASS"
+      },
+      {
+        "fact": "core.fct_events",
+        "fk": "event_key",
+        "dimension": "dim_event",
+        "rows": 4294678,
+        "orphans": 0,
+        "unknown_member_rows": 0,
+        "unknown_pct": 0.0,
+        "status": "PASS"
+      },
+      {
+        "fact": "core.fct_events",
+        "fk": "user_key",
+        "dimension": "dim_user",
+        "rows": 4294678,
+        "orphans": 0,
+        "unknown_member_rows": 0,
+        "unknown_pct": 0.0,
+        "status": "PASS"
+      },
+      {
+        "fact": "core.fct_events",
+        "fk": "device_key",
+        "dimension": "dim_device",
+        "rows": 4294678,
+        "orphans": 0,
+        "unknown_member_rows": 0,
+        "unknown_pct": 0.0,
+        "status": "PASS"
+      },
+      {
+        "fact": "core.fct_events",
+        "fk": "geo_key",
+        "dimension": "dim_geo",
+        "rows": 4294678,
+        "orphans": 0,
+        "unknown_member_rows": 0,
+        "unknown_pct": 0.0,
+        "status": "PASS"
+      },
+      {
+        "fact": "core.fct_events",
+        "fk": "page_key",
+        "dimension": "dim_page",
+        "rows": 4294678,
+        "orphans": 0,
+        "unknown_member_rows": 0,
+        "unknown_pct": 0.0,
+        "status": "PASS"
+      },
+      {
+        "fact": "core.fct_events",
+        "fk": "traffic_source_key",
+        "dimension": "dim_traffic_source",
+        "rows": 4294678,
+        "orphans": 0,
+        "unknown_member_rows": 0,
+        "unknown_pct": 0.0,
+        "status": "PASS"
+      },
+      {
+        "fact": "core.fct_purchase_items",
+        "fk": "date_key",
+        "dimension": "dim_date",
+        "rows": 13274,
+        "orphans": 0,
+        "unknown_member_rows": 0,
+        "unknown_pct": 0.0,
+        "status": "PASS"
+      },
+      {
+        "fact": "core.fct_purchase_items",
+        "fk": "user_key",
+        "dimension": "dim_user",
+        "rows": 13274,
+        "orphans": 0,
+        "unknown_member_rows": 0,
+        "unknown_pct": 0.0,
+        "status": "PASS"
+      },
+      {
+        "fact": "core.fct_purchase_items",
+        "fk": "product_key",
+        "dimension": "dim_product",
+        "rows": 13274,
+        "orphans": 0,
+        "unknown_member_rows": 0,
+        "unknown_pct": 0.0,
+        "status": "PASS"
+      },
+      {
+        "fact": "core.fct_purchase_items",
+        "fk": "device_key",
+        "dimension": "dim_device",
+        "rows": 13274,
+        "orphans": 0,
+        "unknown_member_rows": 0,
+        "unknown_pct": 0.0,
+        "status": "PASS"
+      },
+      {
+        "fact": "core.fct_purchase_items",
+        "fk": "geo_key",
+        "dimension": "dim_geo",
+        "rows": 13274,
+        "orphans": 0,
+        "unknown_member_rows": 0,
+        "unknown_pct": 0.0,
+        "status": "PASS"
+      },
+      {
+        "fact": "core.fct_purchase_items",
+        "fk": "traffic_source_key",
+        "dimension": "dim_traffic_source",
+        "rows": 13274,
+        "orphans": 0,
+        "unknown_member_rows": 0,
+        "unknown_pct": 0.0,
+        "status": "PASS"
+      },
+      {
+        "fact": "core.fct_item_events",
+        "fk": "date_key",
+        "dimension": "dim_date",
+        "rows": 3823016,
+        "orphans": 0,
+        "unknown_member_rows": 0,
+        "unknown_pct": 0.0,
+        "status": "PASS"
+      },
+      {
+        "fact": "core.fct_item_events",
+        "fk": "event_key",
+        "dimension": "dim_event",
+        "rows": 3823016,
+        "orphans": 0,
+        "unknown_member_rows": 0,
+        "unknown_pct": 0.0,
+        "status": "PASS"
+      },
+      {
+        "fact": "core.fct_item_events",
+        "fk": "product_key",
+        "dimension": "dim_product",
+        "rows": 3823016,
+        "orphans": 0,
+        "unknown_member_rows": 4806,
+        "unknown_pct": 0.126,
+        "status": "PASS"
+      },
+      {
+        "fact": "core.fct_item_events",
+        "fk": "user_key",
+        "dimension": "dim_user",
+        "rows": 3823016,
+        "orphans": 0,
+        "unknown_member_rows": 0,
+        "unknown_pct": 0.0,
+        "status": "PASS"
+      }
+    ],
+    "status": "PASS"
+  },
+  "F_dbt_test": {
+    "elapsed_s": 24.92,
+    "tests": [
+      {
+        "test": "assert_product_channel_parity",
+        "status": "PASS",
+        "failures": 0,
+        "seconds": 3.62
+      },
+      {
+        "test": "assert_no_null_foreign_keys",
+        "status": "PASS",
+        "failures": 0,
+        "seconds": 3.7
+      },
+      {
+        "test": "assert_kpi_vs_raw_parity",
+        "status": "PASS",
+        "failures": 0,
+        "seconds": 4.93
+      },
+      {
+        "test": "assert_item_revenue_reconciliation",
+        "status": "PASS",
+        "failures": 0,
+        "seconds": 6.31
+      },
+      {
+        "test": "assert_revenue_reconciliation",
+        "status": "PASS",
+        "failures": 0,
+        "seconds": 7.22
+      }
+    ],
+    "status": "PASS",
+    "stdout_tail": "1  Found 19 models, 5 data tests, 1 source, 566 macros\n\u001b[0m15:47:11  \n\u001b[0m15:47:11  Concurrency: 4 threads (target='dev')\n\u001b[0m15:47:11  \n\u001b[0m15:47:14  1 of 5 START test assert_item_revenue_reconciliation ........................... [RUN]\n\u001b[0m15:47:14  2 of 5 START test assert_kpi_vs_raw_parity ..................................... [RUN]\n\u001b[0m15:47:14  3 of 5 START test assert_no_null_foreign_keys .................................. [RUN]\n\u001b[0m15:47:14  4 of 5 START test assert_product_channel_parity ................................ [RUN]\n\u001b[0m15:47:17  4 of 5 PASS assert_product_channel_parity ...................................... [\u001b[32mPASS\u001b[0m in 3.62s]\n\u001b[0m15:47:17  5 of 5 START test assert_revenue_reconciliation ................................ [RUN]\n\u001b[0m15:47:17  3 of 5 PASS assert_no_null_foreign_keys ........................................ [\u001b[32mPASS\u001b[0m in 3.70s]\n\u001b[0m15:47:18  2 of 5 PASS assert_kpi_vs_raw_parity ........................................... [\u001b[32mPASS\u001b[0m in 4.93s]\n\u001b[0m15:47:20  1 of 5 PASS assert_item_revenue_reconciliation ................................. [\u001b[32mPASS\u001b[0m in 6.31s]\n\u001b[0m15:47:24  5 of 5 PASS assert_revenue_reconciliation ...................................... [\u001b[32mPASS\u001b[0m in 7.22s]\n\u001b[0m15:47:24  \n\u001b[0m15:47:24  Finished running 5 data tests in 0 hours 0 minutes and 13.05 seconds (13.05s).\n\u001b[0m15:47:25  \n\u001b[0m15:47:25  \u001b[32mCompleted successfully\u001b[0m\n\u001b[0m15:47:25  \n\u001b[0m15:47:25  Done. PASS=5 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=5\n"
+  }
+}

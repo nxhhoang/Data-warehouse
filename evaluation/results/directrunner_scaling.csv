@@ -1,0 +1,5 @@
+events,seconds,events_per_s,peak_rss_mib,valid,dropped,dead_letter,accounting
+1000,3.02,331.1,215.0,1000,0,0,PASS
+10000,5.24,1908.4,423.1,10000,0,0,PASS
+56741,20.36,2786.9,1492.4,56741,0,0,PASS
+113482,40.58,2796.5,2414.9,113482,0,0,PASS
