@@ -1,97 +1,239 @@
 \section{Đánh giá}
 \label{sec:evaluation}
 
-\subsection{Phương pháp và phạm vi}
+\subsection{Phương pháp, môi trường và tập dữ liệu kiểm thử}
 
-Quá trình đánh giá hệ thống được triển khai theo lộ trình mở rộng dần quy mô dữ liệu nhằm kiểm chứng toàn diện từ logic xử lý đến tính toàn vẹn của kho. Trước hết, nhóm tiến hành kiểm thử ngoại tuyến (offline) và phát lại dữ liệu trên Pub/Sub Emulator với bộ mẫu (fixture) gồm 9 event để xác nhận các luồng biến đổi cơ bản của pipeline. Sau khi logic vận hành ổn định, cơ chế phát lại hữu hạn được áp dụng cho dữ liệu thực tế ngày 18/12/2020 (56.742 event) nhằm đối soát số lượng bản ghi và kiểm tra khả năng nạp dữ liệu lên BigQuery Sandbox.
-\medskip
+Hệ thống được đánh giá dựa trên ba khía cạnh chính: chất lượng dữ liệu cùng quy trình ETL/ELT, hiệu năng truy vấn và khả năng mở rộng, và mức độ hỗ trợ ra quyết định. Mỗi khía cạnh đều được kiểm chứng thông qua các kịch bản kiểm thử chuyên biệt và lưu trữ kết quả thô phục vụ đối chiếu. Để kiểm soát tài nguyên, toàn bộ truy vấn BigQuery đều được chạy thử (dry-run) trước khi thực thi thực tế. Hệ thống áp đặt ngưỡng vận hành tối đa là 128 MiB cho mỗi truy vấn; riêng đối với các truy vấn trực tiếp trên tầng Raw phục vụ mục đích đo lường và so sánh hiệu năng, mức trần này được nới rộng lên 2 GiB.
 
-Tiếp nối bước kiểm thử đơn ngày, quy trình bounded replay được thực thi tuần tự cho toàn bộ chuỗi 92 ngày (từ 01/11/2020 đến 31/01/2021). Ở mỗi ngày, Python Publisher đẩy thông điệp qua Pub/Sub Emulator để collector lưu bản chụp (snapshot) trước khi chuyển cho Apache Beam DirectRunner xử lý; kết quả đầu ra sau đó được đối soát nghiêm ngặt rồi mới nạp vào các bảng \texttt{events\_YYYYMMDD} thuộc tập dữ liệu \texttt{marketing\_dss\_raw}. Việc đánh giá được thực hiện độc lập theo từng ngày trước khi tái xây dựng toàn bộ kho dữ liệu từ tầng raw. Cần lưu ý rằng đây là quá trình mô phỏng theo các lô dữ liệu lịch sử có giới hạn, không phải luồng xử lý thời gian thực liên tục hay hạ tầng Cloud Pub/Sub và Dataflow được quản lý hoàn toàn.
-\medskip
+\begin{xltabular}{\textwidth}{>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X}
+\caption{Môi trường và tập dữ liệu kiểm thử}
+\label{tab:tmp-eval-environment} \\
+\hline
+\textbf{Thành phần} & \textbf{Cấu hình đo được} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Thành phần} & \textbf{Cấu hình đo được} \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+Máy chạy & Apple M1, 8 CPU, 16 GiB RAM, macOS, không dùng Docker trong đợt đo. \\
+Xử lý dữ liệu & Python 3.12.13, Apache Beam 2.78.0 với DirectRunner \parencite{apache-direct-runner}, Pub/Sub Emulator. \\
+Kho dữ liệu & BigQuery Sandbox tại US, không bật billing \parencite{bigquery-sandbox}; dbt-core 1.13 và dbt-bigquery 1.12. \\
+Ứng dụng & Streamlit 1.68, pandas 3.1, google-cloud-bigquery 3.47; kiểm thử giao diện bằng \texttt{streamlit.testing.v1.AppTest}. \\
+Tập smoke & Fixture 9 event và 22 bản ghi bẩn có chủ đích. \\
+Tập một ngày & 18/12/2020 với 56.742 event nguồn và 56.741 event hợp lệ. \\
+Tập toàn kỳ & 01/11/2020 -- 31/01/2021, 92 ngày, 4.295.584 event nguồn và 4.294.678 dòng raw. \\
+\end{xltabular}
 
-Về nguồn gốc số liệu, các thông số liên quan đến quá trình phát lại, nạp dữ liệu thô và dung lượng truy vấn đều được trích xuất và đối chiếu trực tiếp từ tệp checkpoint cùng nhật ký hệ thống. Các chỉ số về số dòng dữ liệu, bảng fact và KPI được ghi nhận từ bản đối soát kho sau khi hoàn tất đợt chạy. Riêng các phép đo về mức tiêu thụ RAM, hiệu năng truy vấn và kiểm thử nhanh giao diện trước đó chỉ phản ánh trạng thái của lô dữ liệu ngày 18/12/2020, do đó không được cộng dồn hay ngoại suy cho kết quả của toàn bộ 92 ngày.
+Hệ thống sử dụng bộ dữ liệu công khai GA4 obfuscated sample ecommerce làm nguồn đầu vào \parencite{ga4-export-schema}. Trong đợt đánh giá thực hiện này, toàn bộ 92 ngày dữ liệu đã được phát lại và xử lý hoàn chỉnh qua chuỗi Publisher, Pub/Sub Emulator và DirectRunner để nạp vào kho dữ liệu. Các số liệu phân tích dưới đây phản ánh trực tiếp trạng thái thực tế của hệ thống từ quá trình kiểm thử toàn kỳ này.
 
-\subsection{Replay toàn bộ 92 ngày}
+\subsection{Chất lượng dữ liệu và quy trình ETL/ELT}
 
-Cả 92 ngày đều có checkpoint \texttt{complete=true}, \texttt{difference=0}. Tổng hợp hạch toán cuối cùng là:
+\subsubsection{Tính toàn vẹn và chính xác}
+
+Tiêu chí nghiệm thu cho từng ngày là
 \[
-4.295.584 = 4.294.678 + 906 + 0.
+\text{expected}=\text{valid}+\text{quality\_dropped}+\text{dead\_letter}.
 \]
-Trong đó, 4.295.584 là tổng số event cần xử lý, 4.294.678 là event hợp lệ được nạp raw, 906 là event bị loại theo quality rule và 0 là dead-letter. Hai quy tắc gắn với giao dịch không hợp lệ là thiếu transaction ID và doanh thu không dương; không gán toàn bộ 906 event cho một quy tắc đơn lẻ.
+Cả 92 ngày đều có \texttt{complete=true} và \texttt{difference=0}. Số dòng raw và số dòng \texttt{fct\_events} của từng ngày đều bằng số event hợp lệ.
 
-\begin{xltabular}{\textwidth}{>{\raggedright\arraybackslash}p{3.3cm} >{\raggedleft\arraybackslash}r >{\raggedleft\arraybackslash}r >{\raggedleft\arraybackslash}r >{\raggedleft\arraybackslash}X}
-\caption{Event được kiểm soát theo từng tháng và toàn kỳ}
-\label{tab:replay92-by-month} \\
+\begin{xltabular}{\textwidth}{>{\raggedright\arraybackslash}p{3.3cm} >{\raggedleft\arraybackslash}r >{\raggedleft\arraybackslash}r >{\raggedleft\arraybackslash}r >{\raggedleft\arraybackslash}r >{\raggedleft\arraybackslash}X}
+\caption{Đối soát replay theo tháng và toàn kỳ}
+\label{tab:tmp-eval-replay} \\
 \hline
-\textbf{Phạm vi} & \textbf{Expected} & \textbf{Valid} & \textbf{Quality-drop} & \textbf{Dead-letter} \\
+\textbf{Phạm vi} & \textbf{Nguồn} & \textbf{Hợp lệ} & \textbf{Loại CL} & \textbf{Dead-letter} & \textbf{Raw / Fact} \\
 \hline
 \endfirsthead
 \hline
-\textbf{Phạm vi} & \textbf{Expected} & \textbf{Valid} & \textbf{Quality-drop} & \textbf{Dead-letter} \\
+\textbf{Phạm vi} & \textbf{Nguồn} & \textbf{Hợp lệ} & \textbf{Loại CL} & \textbf{Dead-letter} & \textbf{Raw / Fact} \\
 \hline
 \endhead
 \hline
 \endfoot
 \hline
 \endlastfoot
-
-Tháng 11/2020, 30 ngày & 1.472.712 & 1.472.200 & 512 & 0 \\
-Tháng 12/2020, 31 ngày & 1.612.725 & 1.612.631 & 94 & 0 \\
-Tháng 01/2021, 31 ngày & 1.210.147 & 1.209.847 & 300 & 0 \\
-\textbf{Cả 92 ngày} & \textbf{4.295.584} & \textbf{4.294.678} & \textbf{906} & \textbf{0} \\
+Tháng 11/2020, 30 ngày & 1.472.712 & 1.472.200 & 512 & 0 & 1.472.200 \\
+Tháng 12/2020, 31 ngày & 1.612.725 & 1.612.631 & 94 & 0 & 1.612.631 \\
+Tháng 01/2021, 31 ngày & 1.210.147 & 1.209.847 & 300 & 0 & 1.209.847 \\
+\textbf{Toàn kỳ 92 ngày} & \textbf{4.295.584} & \textbf{4.294.678} & \textbf{906} & \textbf{0} & \textbf{4.294.678} \\
 \end{xltabular}
 
-Trong tổng số 92 ngày dữ liệu, có 91 ngày lưu giữ đầy đủ chuỗi log trực tiếp xuyên suốt từ khâu publisher, ghi nhận snapshot, xử lý qua DirectRunner cho đến bước đối soát và nạp dữ liệu thô. Riêng ngày đầu tiên (01/11/2020), dù tệp checkpoint vẫn đối khớp chính xác ($31.272 = 31.258 + 14 + 0$) cùng đầy đủ metadata truy vấn/nạp dữ liệu và trạng thái đánh dấu ``already done'', chuỗi log thực thi liền mạch của ngày này lại không còn nguyên vẹn. Do đó, thay vì khẳng định toàn bộ các ngày đều có log đầy đủ, báo cáo tách riêng ngày 01/11/2020 để ghi nhận thông qua các bằng chứng gián tiếp nói trên.\medskip
+Bộ kiểm thử pipeline được chọn cho đợt đánh giá đạt 57/57, còn bộ kiểm thử dashboard đạt 112/112. Fixture 9 event cho kết quả 4 hợp lệ, 3 bị loại theo quality rule và 2 dead-letter, kèm 4 dòng quality log vì có một dòng mang cả lỗi thiếu session. Với 22 bản ghi bẩn, kết quả là 8 hợp lệ, 7 dead-letter và 7 bị loại theo quality rule.
 
-Bên cạnh đó, quá trình chạy thử nghiệm cũng ghi nhận một số ngày phải thực thi lại do phát sinh sự cố vận hành; điển hình là ngày 24/11/2020 khi tiến trình collector gặp lỗi \texttt{504 Deadline Exceeded}. Sau khi chạy lại thành công, kết quả cuối cùng của ngày này được hạch toán đầy đủ là $62.971 = 62.969 + 2 + 0$, tương ứng với 62.969 event hợp lệ nạp vào tầng raw. Tất cả các lần chạy gián đoạn trước đó đều được loại bỏ khỏi phép tính tổng hợp. Như vậy, bộ số liệu của 92 ngày phản ánh kết quả nghiệm thu cuối cùng sau các lần phục hồi lỗi, chứ không mặc định rằng mọi batch đều vận hành trơn tru ngay từ lần chạy đầu tiên.
-
-\subsection{Warehouse và KPI trên raw}
-
-Sau khi nạp đầy đủ dữ liệu thô, quá trình tái xây dựng toàn bộ kho dữ liệu ghi nhận kết quả \textbf{19/19 dbt model PASS} và \textbf{5/5 dbt test PASS}. Theo nhật ký thực thi, thời gian dựng các mô hình (model build) hoàn tất trong 55,13 giây và quá trình kiểm thử dữ liệu mất 9,66 giây. Đồng thời, ba khung KPI view phục vụ lớp khai thác cũng được triển khai thành công, bao gồm: \texttt{v\_kpi\_traffic\_engagement}, \texttt{v\_kpi\_funnel} và \texttt{v\_kpi\_conversion\_revenue}.
-
-\begin{xltabular}{\textwidth}{>{\raggedright\arraybackslash}p{5.4cm} >{\raggedleft\arraybackslash}X}
-\caption{Các chỉ số warehouse và KPI từ bản đối soát toàn kỳ}
-\label{tab:warehouse-full-period} \\
+\begin{xltabular}{\textwidth}{>{\raggedright\arraybackslash}p{4.8cm} >{\raggedright\arraybackslash}X >{\centering\arraybackslash}p{2.0cm}}
+\caption{Xử lý bản ghi bẩn theo nhóm lỗi}
+\label{tab:tmp-eval-dirty} \\
 \hline
-\textbf{Chỉ số} & \textbf{Giá trị ghi nhận} \\
+\textbf{Nhóm lỗi} & \textbf{Kết quả} & \textbf{Số ca} \\
 \hline
 \endfirsthead
 \hline
-\textbf{Chỉ số} & \textbf{Giá trị ghi nhận} \\
+\textbf{Nhóm lỗi} & \textbf{Kết quả} & \textbf{Số ca} \\
 \hline
 \endhead
 \hline
 \endfoot
 \hline
 \endlastfoot
-
-\texttt{fct\_events} & 4.294.678 \\
-\texttt{fct\_sessions} & 360.129 \\
-\texttt{fct\_item\_events} & 3.823.016 \\
-\texttt{fct\_purchase\_items} & 13.274 \\
-\texttt{dim\_user} & 270.155 \\
-\texttt{dim\_product} & 1.375 \\
-Giao dịch hợp lệ & 4.466 \\
-Doanh thu cấp đơn (USD) & 308.830 \\
-Item revenue (USD) & 308.751 \\
-Phiên có purchase & 4.044 \\
-Product performance & 50.115 \\
-Daily ecommerce & 63.954 \\
-Event counts & 133.143 \\
-Product channel daily & 847.712 \\
+JSON hỏng hoặc không phải object & Dead-letter kèm lỗi parse. & 2 \\
+Thiếu/sai \texttt{event\_date}, \texttt{event\_name} hoặc \texttt{event\_timestamp} & Dead-letter kèm lỗi missing or invalid. & 5 \\
+Purchase thiếu hoặc có placeholder \texttt{transaction\_id} & Loại và ghi quality log. & 3 \\
+Purchase doanh thu bằng 0, âm hoặc NULL & Loại và ghi quality log. & 3 \\
+Thiếu \texttt{ga\_session\_id} hoặc thiếu cấu trúc lồng & Giữ lại, ghi log và ánh xạ Unknown. & 2 \\
+Placeholder ở geo/nguồn, số dạng chuỗi & Giữ lại, chuẩn hóa về NULL hoặc INT64. & 2 \\
+Bản trùng hoặc gần trùng & Giữ một bản, loại bản trùng; bản khác \texttt{bundle\_id} vẫn giữ. & 3 \\
+Bản ghi hợp lệ đối chứng & Giữ nguyên. & 2 \\
 \end{xltabular}
 
-Trong các chỉ số đối soát nêu trên, số lượng bản ghi của bảng \texttt{fct\_events} trùng khớp hoàn toàn với tổng số event hợp lệ được nạp vào tầng raw. Các thông số còn lại (bao gồm số phiên, các bảng fact cấp mặt hàng, bảng chiều người dùng/sản phẩm và các bảng tổng hợp marts) đều là kết quả của quá trình tái xây dựng toàn kho, chứ không phải phép cộng dồn đơn thuần số liệu từng ngày. Cần lưu ý rằng giá trị của \texttt{dim\_user} chỉ phản ánh tổng số dòng trong bảng chiều, không được dùng để thay thế cho số lượng người dùng phân biệt trong từng phạm vi lọc cụ thể.\medskip
+Trên dữ liệu thật, quá trình chuẩn hóa placeholder được kiểm tra theo tổng số dòng NULL hoặc placeholder ở nguồn so với raw. Chênh lệch nhỏ tương ứng với 906 event đã bị loại theo quality rule.
 
-Đối với chỉ số tài chính, doanh thu cần được diễn giải tách biệt theo hai mức độ chi tiết: doanh thu cấp đơn hàng đạt 308.830 USD, trong khi doanh thu cấp mặt hàng đạt 308.751 USD, chênh lệch 79 USD. Nguyên nhân là luồng xử lý mặt hàng ưu tiên sử dụng giá trị doanh thu dương sẵn có và chỉ ước tính bằng công thức $\text{\texttt{price\_usd}} \times \text{\texttt{quantity}}$ khi trường này bị khuyết; do đó không thể kỳ vọng hai mức tổng doanh thu này bằng nhau tuyệt đối. Khi đối chiếu giữa các lần dựng kho, mọi sự chênh lệch cần được xem xét dựa trên grain tương ứng thay vì mặc định quy kết là lỗi của pipeline. Tương tự, số liệu tại bảng \texttt{fct\_purchase\_items} biểu thị tổng số dòng mặt hàng trong các giao dịch hợp lệ, khác với tổng số đơn hàng hay tổng số lượng sản phẩm bán ra.
+\begin{xltabular}{\textwidth}{>{\raggedright\arraybackslash}p{4.4cm} >{\raggedleft\arraybackslash}r >{\raggedleft\arraybackslash}r >{\raggedleft\arraybackslash}X}
+\caption{Placeholder và NULL ở nguồn so với raw}
+\label{tab:tmp-eval-placeholder} \\
+\hline
+\textbf{Trường} & \textbf{Nguồn} & \textbf{Raw NULL} & \textbf{Tỷ lệ} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Trường} & \textbf{Nguồn} & \textbf{Raw NULL} & \textbf{Tỷ lệ} \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+\texttt{geo.continent} & 10.917 & 10.916 & 0,25\% \\
+\texttt{geo.country} & 32.208 & 32.200 & 0,75\% \\
+\texttt{geo.city} & 1.795.444 & 1.795.064 & 41,80\% \\
+\texttt{device.operating\_system} & 110.323 & 110.308 & 2,57\% \\
+\texttt{traffic\_source.source} & 1.439.708 & 1.439.362 & 33,52\% \\
+\texttt{traffic\_source.medium} & 911.399 & 911.163 & 21,22\% \\
+\texttt{traffic\_source.name} & 1.088.424 & 1.088.165 & 25,34\% \\
+\texttt{device.category} & 0 & 0 & 0\% \\
+\end{xltabular}
 
-\subsection{Query usage và thời gian replay}
+Đường đi từ purchase event đến đơn hợp lệ như sau.
 
-Dữ liệu metadata về mức độ sử dụng tài nguyên ghi nhận chính xác 92 truy vấn trích xuất từ nguồn và 92 tác vụ nạp dữ liệu thô độc lập. Cần lưu ý rằng số lượng tác vụ thành công được xác định dựa trên metadata thực thi chứ không suy diễn từ tổng số bản ghi trong tệp JSONL; đồng thời, dung lượng của các lượt chạy thử cũng được loại trừ hoàn toàn khỏi tổng số byte xử lý thực tế.
+\begin{xltabular}{\textwidth}{>{\raggedright\arraybackslash}p{6.5cm} >{\raggedleft\arraybackslash}X}
+\caption{Từ purchase event đến đơn hợp lệ}
+\label{tab:tmp-eval-purchase} \\
+\hline
+\textbf{Bước} & \textbf{Số dòng} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Bước} & \textbf{Số dòng} \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+Purchase event ở nguồn & 5.692 \\
+Bị loại do \texttt{transaction\_id} thiếu hoặc placeholder & 906 \\
+Doanh thu của các purchase bị loại & 31.817 USD \\
+Purchase nạp vào raw & 4.786 \\
+Staging khử trùng cùng user và transaction & $-320$ \\
+Đơn hợp lệ cuối cùng & 4.466 \\
+\end{xltabular}
 
-\begin{xltabular}{\textwidth}{>{\raggedright\arraybackslash}p{5.8cm} >{\raggedright\arraybackslash}X}
-\caption{Chỉ số vận hành của replay 92 ngày}
-\label{tab:full-period-jobs} \\
+Tỷ lệ purchase bị loại theo quality rule là 15,9\%; tỷ lệ bản trùng được loại ở staging là 6,7\% trên số purchase vào raw. Không có purchase nào bị loại vì doanh thu NULL hoặc không dương khi đã có mã giao dịch hợp lệ.
+
+\subsubsection{Đối soát tầng và khóa}
+
+Bảng sau tổng hợp các phép đối soát giữa tầng raw, staging, core, marts và KPI view.
+
+\begin{xltabular}{\textwidth}{>{\raggedright\arraybackslash}p{3.7cm} >{\raggedleft\arraybackslash}r >{\raggedleft\arraybackslash}r >{\raggedleft\arraybackslash}r >{\raggedleft\arraybackslash}r >{\raggedleft\arraybackslash}X}
+\caption{Đối soát xuyên tầng trên toàn kỳ}
+\label{tab:tmp-eval-layers} \\
+\hline
+\textbf{Đại lượng} & \textbf{Raw} & \textbf{Staging} & \textbf{Core} & \textbf{Marts} & \textbf{KPI view} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Đại lượng} & \textbf{Raw} & \textbf{Staging} & \textbf{Core} & \textbf{Marts} & \textbf{KPI view} \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+Event & 4.294.678 & 4.294.678 & 4.294.678 & 4.294.678 & -- \\
+Phiên & -- & -- & 360.129 & 360.129 & 360.129 \\
+Đơn hợp lệ & -- & 4.466 & 4.466 & 4.466 & 4.466 \\
+Phiên có mua & -- & -- & 4.044 & 4.044 & -- \\
+Doanh thu đơn (USD) & -- & 308.830 & 308.830 & 308.830 & 308.830 \\
+Doanh thu item (USD) & -- & -- & 308.751 & 308.751 & -- \\
+\end{xltabular}
+
+Toàn bộ 13 khóa chính trên bốn bảng fact và tám bảng dimension đều bảo đảm tính duy nhất và không chứa giá trị NULL. Khi kiểm tra 24 quan hệ khóa ngoại giữa fact và dimension thông qua phép nối trực tiếp, hệ thống không ghi nhận bất kỳ bản ghi mồ côi nào. Trường hợp duy nhất ánh xạ về giá trị mặc định là cột \texttt{fct\_item\_events.product\_key} với 4.806/3.823.016 dòng (0,126\%) được gán về sản phẩm Unknown do dữ liệu nguồn thiếu mã \texttt{item\_id} hợp lệ.\medskip
+
+Bên cạnh đó, cả năm kịch bản kiểm thử của dbt đều vượt qua trên kho dữ liệu, bao gồm: kiểm tra toàn bộ khóa ngoại trên bốn bảng fact không chứa giá trị NULL; đối soát tổng số đơn hàng và doanh thu giữa \texttt{fct\_sessions} với \texttt{stg\_valid\_orders}; đối chiếu số lượng và doanh thu cấp mặt hàng của từng đơn giữa \texttt{stg\_ga4\_items} với \texttt{fct\_purchase\_items}; kịch bản tiếp theo kiểm chứng sự tương đồng toàn bộ số đo giữa \texttt{fct\_product\_channel\_daily} và \texttt{fct\_product\_performance}; cuối cùng là đối soát tổng số phiên, số đơn và doanh thu từ mart \texttt{fct\_daily\_ecommerce} với truy vấn trực tiếp trên dữ liệu thô (raw) với sai số không vượt quá 0,01~USD. Thời gian thực thi thực tế do dbt ghi nhận là 13,05 giây, trong khi tổng thời gian bao bọc (wall-clock) là 24,92 giây do bao gồm chi phí khởi tạo kết nối và điều phối tiến trình bên ngoài dbt.
+
+\subsubsection{Unknown member và ngoại lai}
+
+Bảng sau cho thấy mức độ ánh xạ Unknown trong kho.
+
+\begin{xltabular}{\textwidth}{>{\raggedright\arraybackslash}p{6.0cm} >{\raggedleft\arraybackslash}r >{\raggedleft\arraybackslash}X}
+\caption{Ánh xạ Unknown member trên 360.129 phiên}
+\label{tab:tmp-eval-unknown} \\
+\hline
+\textbf{Thuộc tính} & \textbf{Số phiên} & \textbf{Tỷ lệ} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Thuộc tính} & \textbf{Số phiên} & \textbf{Tỷ lệ} \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+Kênh Unknown & 36.261 & 10,07\% \\
+Source Unknown & 78.160 & 21,70\% \\
+Gán nguồn theo cấp người dùng & 118.464 & 32,89\% \\
+Quốc gia Unknown & 2.882 & 0,80\% \\
+Thành phố Unknown & 149.532 & 41,52\% \\
+Thiết bị Unknown & 0 & 0\% \\
+Trang vào Unknown & 0 & 0\% \\
+Item event có sản phẩm Unknown & 4.806 & 0,126\% \\
+\end{xltabular}
+
+Ngoại lai được xác định bằng ngưỡng IQR 1,5 và $|z|>3$. Chính sách hiện tại giữ nguyên ngoại lai vì chúng là giao dịch hoặc phiên hợp lệ; chỉ giá trị doanh thu không dương và purchase thiếu mã giao dịch bị loại.
+
+\begin{xltabular}{\textwidth}{>{\raggedright\arraybackslash}p{4.2cm} >{\raggedleft\arraybackslash}r >{\raggedleft\arraybackslash}r >{\raggedleft\arraybackslash}r >{\raggedleft\arraybackslash}r >{\raggedleft\arraybackslash}r >{\raggedleft\arraybackslash}X}
+\caption{Thống kê ngoại lai theo đại lượng}
+\label{tab:tmp-eval-outlier} \\
+\hline
+\textbf{Đại lượng} & \textbf{n} & \textbf{Trung vị} & \textbf{P99} & \textbf{Max} & \textbf{IQR} & \textbf{$|z|>3$} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Đại lượng} & \textbf{n} & \textbf{Trung vị} & \textbf{P99} & \textbf{Max} & \textbf{IQR} & \textbf{$|z|>3$} \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+Doanh thu đơn (USD) & 4.466 & 48 & 375,35 & 1.530 & 292 & 74 \\
+Giá item (USD) & 13.274 & 14 & 92 & 120 & 988 & 263 \\
+Số lượng item & 13.274 & 1 & 10 & 160 & 1.978 & 90 \\
+Thời gian tương tác (giây) & 360.129 & 8,24 & 1.019,3 & 70.799,01 & 51.780 & 4.172 \\
+Số event mỗi phiên & 360.129 & 5 & 125 & 1.007 & 50.521 & 5.760 \\
+\end{xltabular}
+
+\subsubsection{Tốc độ và độ ổn định của pipeline}
+
+Replay 92 ngày chạy tuần tự theo từng ngày. Trong 91 ngày có log thời gian đầy đủ, tổng thời gian là 12.101 giây (3,36 giờ) cho 4.264.312 event; ngày 01/11/2020 chỉ được xác nhận qua checkpoint và metadata vì log timing không còn đầy đủ.
+
+\begin{xltabular}{\textwidth}{>{\raggedright\arraybackslash}p{6.0cm} >{\raggedleft\arraybackslash}X}
+\caption{Hiệu năng replay theo ngày}
+\label{tab:tmp-eval-replay-performance} \\
 \hline
 \textbf{Chỉ số} & \textbf{Giá trị} \\
 \hline
@@ -104,67 +246,279 @@ Dữ liệu metadata về mức độ sử dụng tài nguyên ghi nhận chính
 \endfoot
 \hline
 \endlastfoot
-
-Tổng processed bytes của 92 truy vấn nguồn & 3.583.657.854 byte, khoảng 3,34 GiB \\
-Job nguồn lớn nhất & 75,50 MiB \\
-Ngưỡng guard cho từng source query & 128 MiB \\
-Thời gian cộng dồn các replay thành công & 12.194 giây, khoảng 3,39 giờ \\
-Trung bình mỗi ngày & 132,54 giây \\
-Ngày chậm nhất & 08/12/2020, 92.199 event, 232 giây \\
+Tổng thời gian 91 ngày có log & 12.101 giây, xấp xỉ 3,36 giờ \\
+Số event trong 91 ngày có log & 4.264.312 \\
+Trung bình mỗi ngày & 133,0 giây \\
+Trung vị mỗi ngày & 123 giây \\
+Throughput tổng & 352,4 event/giây \\
+Ngày chậm nhất & 08/12/2020: 92.199 event, 232 giây \\
+Ngày nhanh nhất & 26/12/2020: 22.121 event, 70 giây \\
+Hồi quy thời gian theo khối lượng & 2,556 giây / 1.000 event, hệ số chặn 13,2 giây, $R^2=0{,}901$ \\
+Ước lượng 1 triệu event nếu một batch & 2.569 giây (43 phút) hoặc 2.838 giây (47 phút) theo throughput quan sát \\
 \end{xltabular}
 
-Cần lưu ý rằng ngưỡng giới hạn 128 MiB chỉ được áp dụng riêng cho các truy vấn trích xuất từ nguồn có kiểm soát, không nên diễn giải thành mức trần cho toàn bộ các tác vụ dbt hay tổng dung lượng lưu trữ của kho dữ liệu. Tương tự, thông số query usage byte phản ánh dung lượng dữ liệu được xử lý ở tầng metadata, hoàn toàn không đại diện cho dung lượng lưu trữ vật lý, chi phí phát sinh hay hóa đơn thanh toán. Về mặt thời gian, bảng tổng hợp ghi nhận tổng cộng 12.194 giây cho 92 lượt chạy thành công, trong đó log của hai driver xác nhận trực tiếp 12.101 giây cho 91 ngày đầy đủ nhật ký. Khoảng thời gian cộng dồn này chỉ tính trên các lượt thực thi hoàn tất (loại trừ các lần chạy thất bại), không phản ánh tổng thời gian thực tế của cả chiến dịch và càng không được xem là độ trễ của publisher hay cam kết mức dịch vụ trong môi trường production.
+Phân rã trung bình một ngày gồm: 5,9 giây setup, 62,7 giây extract và publish, 64,5 giây collect, transform, verify và load, 0,1 giây teardown. \medskip
 
-\subsection{Các kiểm chứng bổ trợ trên batch 18/12/2020}
+Riêng bước Beam DirectRunner được đo trên bốn mức khối lượng.
 
-Bảng tổng hợp dưới đây trình bày các kết quả kiểm chứng chi tiết cho bộ kiểm thử đơn vị (unit test) và lô dữ liệu riêng lẻ của ngày 18/12/2020, nhằm cung cấp bằng chứng đánh giá chuyên sâu ở cấp độ từng tầng xử lý thay vì phản ánh số liệu toàn kỳ 92 ngày. Trước khi nạp vào tầng raw, lô dữ liệu này ghi nhận đối soát $56.742 = 56.741 + 1 + 0$. Cần lưu ý rằng đây là một tập con đã nằm sẵn trong chuỗi 92 ngày thực nghiệm, hoàn toàn không phải dữ liệu phát sinh thêm để cộng dồn vào kết quả tổng hợp trước đó.
-
-\begin{xltabular}{\textwidth}{>{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}X}
-\caption{Kết quả kiểm chứng fixture và một ngày dữ liệu công khai}
-\label{tab:evaluation-results} \\
+\begin{xltabular}{\textwidth}{>{\raggedleft\arraybackslash}r >{\raggedleft\arraybackslash}r >{\raggedleft\arraybackslash}r >{\raggedleft\arraybackslash}r >{\centering\arraybackslash}X}
+\caption{Scaling của Beam DirectRunner}
+\label{tab:tmp-eval-beam-scaling} \\
 \hline
-\textbf{Tầng kiểm chứng} & \textbf{Kết quả quan sát được} \\
+\textbf{Event} & \textbf{Thời gian (giây)} & \textbf{Event/giây} & \textbf{RSS (MiB)} & \textbf{Đối soát} \\
 \hline
 \endfirsthead
 \hline
-\textbf{Tầng kiểm chứng} & \textbf{Kết quả quan sát được} \\
+\textbf{Event} & \textbf{Thời gian (giây)} & \textbf{Event/giây} & \textbf{RSS (MiB)} & \textbf{Đối soát} \\
 \hline
 \endhead
 \hline
 \endfoot
 \hline
 \endlastfoot
-
-Unit test và workflow
-& Toàn bộ 189 kịch bản kiểm thử Pytest đều pass ở chế độ ngoại tuyến. Bộ dữ liệu mẫu (fixture) 9 dòng tạo ra chính xác 4 sự kiện hợp lệ, 2 bản ghi dead-letter và 4 dòng nhật ký chất lượng (quality-log). Hệ thống kiểm thử bao phủ đầy đủ các công thức KPI, cơ chế chống ghi đè (guard), bộ thu thập giới hạn và tính năng xuất CSV. Đối với giao diện dashboard, nhóm đã thực hiện kiểm thử hồi quy cho trạng thái \texttt{management\_role = None}, thao tác chuyển đổi vai trò, khả năng bảo toàn bộ lọc sau khi đổi vai trò, cũng như bộ lọc theo nguồn/chiến dịch và nhóm sản phẩm. Các bài kiểm thử truy vấn sản phẩm cũng xác minh mệnh đề \texttt{GROUP BY} chỉ chứa các cột dimension, tránh nhầm lẫn với cột tổng hợp. Quy trình tích hợp tự động hóa toàn bộ bộ kiểm thử thông qua lệnh \texttt{pytest tests/ -v}. \\
-
-Replay đầy đủ
-& Publisher tiếp nhận và phát lại thành công 56.742/56.742 event mà không đẩy bản ghi nào sang hàng đợi lỗi (DLQ). Collector thu nhận đủ 887 message và lưu trữ toàn vẹn snapshot. Sau khi xử lý qua DirectRunner, hệ thống ghi nhận 56.741 event hợp lệ, loại bỏ 1 event do thiếu mã giao dịch (\texttt{transaction\_id}) và có 0 dead-letter. Cổng đối soát xác nhận khớp số liệu $56.742 = 56.741 + 1 + 0$ trước khi nạp vào tầng raw. \\
-
-Kho trên Sandbox
-& Toàn bộ 19/19 mô hình dbt và 5/5 kiểm thử dữ liệu đều pass. Số lượng bản ghi ghi nhận tại các bảng gồm: \texttt{fct\_events} = 56.741, \texttt{fct\_sessions} = 4.843, \texttt{fct\_item\_events} = 74.655, \texttt{fct\_purchase\_items} = 310, \texttt{dim\_product} = 694 và \texttt{dim\_user} = 4.262. Cả ba KPI view đều truy vấn thành công, mỗi view trả về 47 dòng kết quả. \\
-
-Giao dịch và item
-& Dữ liệu nguồn ghi nhận 107 sự kiện \texttt{purchase}; sau bước lọc và khử trùng lặp, kho dữ liệu lưu trữ 105 giao dịch hợp lệ. Tổng số dòng mặt hàng ở cả tầng nguồn và bảng fact đều trùng khớp ở mức 310 dòng trên các giao dịch này. Phép đối chiếu từ cấp độ mặt hàng nguồn sang fact (\textit{source-item} $\rightarrow$ \textit{fact-item}) ghi nhận 0 sai lệch về số lượng dòng lẫn doanh thu, với tổng doanh thu mặt hàng ở hai phía đều đạt 6.584 USD. \\
-
-Dashboard
-& Kiểm thử tích hợp (AppTest) kết nối trực tiếp với dữ liệu BigQuery thật đã hiển thị thành công trang \textit{Tổng quan điều hành} với đầy đủ 9 liên kết điều hướng và không phát sinh ngoại lệ. Cả điểm cuối kiểm tra trạng thái (health endpoint) lẫn trang chủ đều phản hồi mã trạng thái HTTP 200. Ứng dụng vận hành ổn định trong ngưỡng tài nguyên 1 GiB RAM và 1 CPU, với mức tiêu thụ thực tế tại thời điểm đo đạt 86,77 MiB. \\
-
-CSV cho Looker Studio
-& Ba tệp CSV được trích xuất từ các khung nhìn \texttt{v\_kpi\_traffic\_engagement}, \texttt{v\_kpi\_funnel} và \texttt{v\_kpi\_conversion\_revenue}, mỗi tệp gồm 47 dòng dữ liệu của ngày 18/12/2020. Quá trình xuất dữ liệu tuân thủ nghiêm ngặt giới hạn dung lượng quét và ngưỡng tối đa 10.000 dòng/view, đồng thời tự động kiểm tra tính hợp lệ của ngày và cấu trúc schema trước khi ghi tệp. \\
-
-Benchmark bounded
-& Tác vụ đọc dữ liệu thô quét hết 14,59 MiB trong thời gian 1,576 giây. Bốn truy vấn đại diện trên tầng KPI/mart hoàn tất lần lượt trong 0,777; 0,863; 0,816 và 0,822 giây (tất cả đều dưới ngưỡng 3 giây). Các phép đo được thực hiện trên dữ liệu thật ở trạng thái tắt bộ nhớ đệm và lưu kết quả đối chứng tại \texttt{tests/benchmark\_results.json}. \\
+1.000 & 3,02 & 331,1 & 215,0 & PASS \\
+10.000 & 5,24 & 1.908,4 & 423,1 & PASS \\
+56.741 & 20,36 & 2.786,9 & 1.492,4 & PASS \\
+113.482 & 40,58 & 2.796,5 & 2.414,9 & PASS \\
 \end{xltabular}
 
-\subsection{Giới hạn của kiểm chứng}
+Tập 113.482 event là bản sao của ngày 18/12/2020 với \texttt{user\_pseudo\_id} khác nhau ở bản thứ hai, dùng để kiểm tra mức tăng khối lượng chứ không phải dữ liệu hai ngày độc lập. Hồi quy cho bước Beam riêng là 0,336 giây / 1.000 event, hệ số chặn 2,1 giây, $R^2=0{,}90$. Bộ nhớ tăng khoảng 16 MiB cho mỗi 1.000 event, nên một batch một triệu event sẽ cần khoảng 16 GiB RAM, vượt máy hiện tại. Đây là lý do replay chạy theo từng ngày.\medskip
 
-% \textbf{Vận hành và tài nguyên.} Giám sát \texttt{/proc} chỉ áp dụng cho Linux. Trên macOS, \texttt{watch\_resources.py} không đo được RAM hay dừng được tiến trình đã đăng ký. Điều này tạo khoảng trống về đo lường tài nguyên; không gán mốc RAM một batch cho toàn kỳ. Emulator dùng chung cổng 8085 gây cảnh báo \texttt{BindException} và một số attempt thất bại. Các lần chạy đã được dọn tiến trình/shim bên ngoài repo và rerun replay theo ngày đúng checkpoint. Cách này không phải bằng chứng rằng watchdog hiện trong code đã tự động hạn chế RAM trên cả hai OS.\medskip
+Bước load BigQuery cho 56.741 dòng (32,7 MiB) mất 35,57 giây kể cả tạo dataset tạm, tương đương 1.595 dòng/giây. Dataset tạm được xóa sau khi đo. \medskip
 
-\hspace{0.5cm} \textbf{Tập lỗi và cảnh báo.} Lô dữ liệu ngày 11/01/2021 vẫn hoàn tất với đối soát khớp $38.144 = 38.143 + 1 + 0$, mặc dù log vận hành xuất hiện cảnh báo Netty \texttt{ByteBuf.release}. Cảnh báo này được lưu lại phục vụ mục đích giám sát kỹ thuật, không đồng nghĩa với việc thất thoát sự kiện, phát sinh dead-letter hay sai lệch dữ liệu. Ngoài ra, do hệ thống không lưu trữ lại toàn bộ dữ liệu gốc sau khi xử lý xong 92 ngày, báo cáo không khẳng định mọi lỗi phân tích cú pháp hay JSON sai định dạng (malformed JSON) đều hoàn toàn vắng mặt; số liệu dead-letter được tổng hợp trực tiếp từ các tệp checkpoint thành công cuối cùng.\medskip
+Bước dựng kho bằng \texttt{dbt run --full-refresh} đạt 19/19 model. Thời gian wall clock là 65,15 giây, thời gian dbt tự báo là 60,31 giây.
 
-\textbf{Phạm vi xử lý.} Việc phát lại tuần tự trên Pub/Sub Emulator và Apache Beam DirectRunner là cơ chế kiểm thử có giới hạn, không dùng để chứng minh độ tin cậy của hạ tầng Pub/Sub/Dataflow trong môi trường production, cơ chế phân phối chính xác một lần, độ trễ dài hạn hay khả năng đáp ứng thời gian thực. Các số liệu thống kê về thông điệp và số lượng bản ghi chỉ xác nhận tính toàn vẹn kế toán của những batch đã được ghi nhận.\medskip
+\begin{xltabular}{\textwidth}{>{\raggedright\arraybackslash}p{3.4cm} >{\centering\arraybackslash}r >{\raggedleft\arraybackslash}r >{\raggedleft\arraybackslash}X}
+\caption{Thời gian và dung lượng quét theo tầng dbt}
+\label{tab:tmp-eval-dbt} \\
+\hline
+\textbf{Tầng} & \textbf{Model} & \textbf{Thời gian (giây)} & \textbf{Dữ liệu quét} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Tầng} & \textbf{Model} & \textbf{Thời gian (giây)} & \textbf{Dữ liệu quét} \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+Staging & 3 & 5,18 & 0 \\
+Core & 12 & 94,88 & 20.495,9 MiB \\
+Marts & 4 & 17,38 & 465,0 MiB \\
+\textbf{Tổng} & \textbf{19} & \textbf{117,44} & \textbf{20.960,9 MiB} \\
+\end{xltabular}
 
-\textbf{Tính đầy đủ của bằng chứng.} Vì bộ tài liệu lưu trữ không bao gồm hai tệp đối soát gốc được tham chiếu trước đó, các con số chi tiết về bảng fact và doanh thu được trình bày dựa trên giá trị đối soát từ bản tổng hợp, thay vì kết quả của một truy vấn chạy lại mới tại thời điểm cập nhật báo cáo. Bên cạnh đó, nguyên nhân dẫn đến một số chênh lệch về số lượng bản ghi dimension vẫn chưa được kiểm chứng triệt để; do đó không thể quy kết toàn bộ sự biến động này chỉ xuất phát từ quá trình lọc chất lượng hay cơ chế phân bổ khóa.\medskip
+Tổng thời gian model lớn hơn wall clock vì dbt chạy một số model song song. Staging là view, nên mỗi model core quét lại raw; một lần rebuild toàn kho tốn khoảng 20,5 GiB quét. Materialize staging thành bảng hoặc dùng incremental sẽ giảm con số này \parencite{dbt-materializations}.
 
-\textbf{Lưu trữ và hiển thị.} Do BigQuery Sandbox áp dụng chính sách tự động xóa bảng dữ liệu sau một khoảng thời gian nhất định, việc đã hoàn tất replay không đồng nghĩa với việc các bảng tầng raw vẫn còn tồn tại trực tuyến tại thời điểm hiện tại. Tương tự, các tệp CSV phục vụ Looker Studio là bản chụp tĩnh được tải lên thủ công, không phải kết nối dữ liệu trực tiếp. Đối với giao diện Streamlit, kiểm thử tự động mới chỉ xác minh trang \textit{Tổng quan điều hành} cùng 9 liên kết điều hướng chính, chưa bao phủ toàn bộ phân quyền vai trò, từng thành phần hiển thị hay cam kết mức dịch vụ trong môi trường streaming. Cuối cùng, vì bộ dữ liệu GA4 đã bị làm mờ và không chứa thông tin chi phí quảng cáo, các chỉ số doanh thu và kịch bản mô phỏng chỉ mang tính tham khảo, không thể thay thế cho việc đánh giá lợi nhuận thực tế, CPA hay ROAS.
+\subsubsection{Độ ổn định và cơ chế retry}
+
+Ba sự cố vận hành được ghi nhận:
+\begin{enumerate}
+\item Ngày 01/11/2020: hai lần chạy đầu dừng vì thiếu thư viện Pub/Sub trong môi trường ảo; sau khi cài lại và chạy thủ công, checkpoint đạt $31.272 = 31.258 + 14 + 0$.
+\item Ngày 24/11/2020: hai lần chạy đầu thất bại với \texttt{504 Deadline Exceeded}; nguyên nhân được ghi nhận là các tiến trình emulator mồ côi chiếm cổng 8085. Sau khi dọn tiến trình và bổ sung bước cleanup, ngày chạy lại thành công trong 181 giây.
+\item Ngày 25/11/2020: lần chạy đầu lỗi \texttt{503 failed to connect} sau 1.161 giây; sau khi áp cùng cách xử lý, ngày chạy lại thành công trong 171 giây.
+\end{enumerate}
+
+Các cơ chế retry trong code không tự phục hồi được lỗi hạ tầng nói trên. Tuy nhiên, cổng đối soát chặn nạp nên ngày lỗi không tạo bảng raw dở dang. Sau khi bổ sung cleanup, 69 ngày còn lại của lần chạy thứ hai đều thành công ngay lần đầu.
+
+\subsection{Hiệu năng truy vấn và khả năng mở rộng}
+
+\subsubsection{Tốc độ phản hồi truy vấn OLAP}
+
+Sáu câu hỏi phân tích trên toàn kỳ được trả lời từ tối đa bốn tầng: Raw, Core, Mart và KPI view. Mỗi cấu hình tắt cache, chạy ba lần và lấy trung vị. Độ trễ client tính từ lúc gửi job đến khi nhận đủ dòng; thời gian server lấy từ metadata job BigQuery.
+
+\begin{xltabular}{\textwidth}{>{\raggedright\arraybackslash}p{1cm} >{\centering\arraybackslash}r >{\raggedleft\arraybackslash}r >{\raggedleft\arraybackslash}r >{\raggedleft\arraybackslash}r >{\raggedleft\arraybackslash}X}
+\caption{Tổng hợp benchmark truy vấn theo tầng}
+\label{tab:tmp-eval-query} \\
+\hline
+\textbf{Tầng} & \textbf{Số truy vấn} & \textbf{Client (giây)} & \textbf{Server (ms)} & \textbf{Quét TB (MiB)} & \textbf{Quét max (MiB)} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Tầng} & \textbf{Số truy vấn} & \textbf{Client (giây)} & \textbf{Server (ms)} & \textbf{Quét TB (MiB)} & \textbf{Quét max (MiB)} \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+Raw & 3 & 4,97 & 3.431--3.518 & 808,5 & 1.055,4 \\
+Core & 6 & 1,70 & 213--323 & 10,6 & 22,0 \\
+Mart & 5 & 1,57 & 163--255 & 2,5 & 3,9 \\
+KPI view & 3 & 1,76 & 241--265 & 9,1 & 11,7 \\
+\end{xltabular}
+
+Toàn bộ 14 truy vấn trên các tầng Core, Mart và KPI view đều hoàn tất dưới 3 giây với dung lượng dữ liệu quét tối đa 22~MiB. Ngược lại, ba truy vấn trực tiếp trên tầng Raw cho toàn kỳ quét từ 386 đến 1.055~MiB, vượt ngưỡng vận hành 128~MiB nên chỉ thực thi được nhờ áp dụng mức trần đánh giá 2~GiB. So với tầng Raw, tầng Mart giúp giảm khoảng 240--540 lần lượng dữ liệu quét và rút ngắn thời gian xử lý phía máy chủ khoảng 13--21 lần.\medskip
+
+Về tính nhất quán số liệu, hệ thống đã thực hiện 13 phép đối chiếu tổng hợp: bốn phép kiểm tra nội tại trên tầng Mart và chín phép đối soát chéo giữa Core, KPI view hoặc Raw với Mart. Kết quả của các câu hỏi Q1, Q2, Q3 và Q5 khớp nhau tuyệt đối giữa các tầng. Riêng câu Q4 không đối chiếu do danh sách top-N sản phẩm phụ thuộc vào quy tắc chuẩn hóa tên trong \texttt{dim\_product}, còn câu Q6 chỉ khai thác dữ liệu tại tầng Core nên không phát sinh phép so sánh chéo tầng.\medskip
+
+Ở góc độ độ trễ, thời gian phản hồi phía client dao động trong khoảng 1,4--2,1 giây, chủ yếu phát sinh từ cơ chế thăm dò REST (polling) và proxy mạng, trong khi thời gian xử lý thực tế trên máy chủ BigQuery chỉ mất 0,16--0,32 giây. Tổng dung lượng lưu trữ của toàn bộ kho dữ liệu là 3.330,7~MiB, chiếm 32,5\% hạn mức miễn phí 10~GiB của BigQuery Sandbox.
+
+\subsubsection{Khả năng mở rộng từ một ngày đến 92 ngày}
+
+Cùng bộ Q1--Q3 được chạy trên bốn cửa sổ: 1 ngày, 7 ngày, 31 ngày và 92 ngày.
+
+\begin{xltabular}{\textwidth}{>{\raggedright\arraybackslash}p{2.2cm} >{\raggedleft\arraybackslash}r >{\raggedleft\arraybackslash}r >{\raggedleft\arraybackslash}r >{\raggedleft\arraybackslash}r >{\raggedleft\arraybackslash}X}
+\caption{Scalability của Q1 theo cửa sổ thời gian}
+\label{tab:tmp-eval-scalability} \\
+\hline
+\textbf{Cửa sổ} & \textbf{Raw (MiB)} & \textbf{Core (MiB)} & \textbf{Mart (MiB)} & \textbf{KPI (MiB)} & \textbf{Client Raw (giây)} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Cửa sổ} & \textbf{Raw (MiB)} & \textbf{Core (MiB)} & \textbf{Mart (MiB)} & \textbf{KPI (MiB)} & \textbf{Client Raw (giây)} \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+1 ngày & 14,5 & 8,2 & 2,0 & 11,2 & 2,19 \\
+7 ngày & 108,6 & 8,2 & 2,0 & 11,2 & 3,06 \\
+31 ngày & 403,4 & 8,2 & 2,0 & 11,2 & 3,07 \\
+92 ngày & 1.055,4 & 8,2 & 2,0 & 11,2 & 5,08 \\
+\end{xltabular}
+
+Raw tăng tuyến tính theo số ngày và vượt guard 128 MiB từ cửa sổ 31 ngày. Core, Mart và KPI view không đổi theo cửa sổ vì các bảng chưa partition, nên luôn quét cả bảng. Với 92 ngày, các bảng vẫn nhỏ (tối đa 22 MiB) nên độ trễ giữ khoảng 1,4--2,3 giây. Khi dữ liệu lớn hơn nhiều, cần bật partition theo ngày khi có billing. \medskip
+
+Trên dashboard, khung dữ liệu gồm 360.129 phiên (145,2 MiB) và 314.487 dòng sản phẩm (67,6 MiB).
+
+\begin{xltabular}{\textwidth}{>{\raggedright\arraybackslash}p{2.4cm} >{\raggedleft\arraybackslash}r >{\raggedleft\arraybackslash}r >{\raggedleft\arraybackslash}r >{\raggedleft\arraybackslash}r >{\raggedleft\arraybackslash}X}
+\caption{Thao tác dashboard theo cửa sổ thời gian}
+\label{tab:tmp-eval-dashboard-scalability} \\
+\hline
+\textbf{Cửa sổ} & \textbf{Phiên} & \textbf{Lọc (ms)} & \textbf{KPI (ms)} & \textbf{Phễu (ms)} & \textbf{Breakdown (ms)} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Cửa sổ} & \textbf{Phiên} & \textbf{Lọc (ms)} & \textbf{KPI (ms)} & \textbf{Phễu (ms)} & \textbf{Breakdown (ms)} \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+1 ngày & 4.824 & 7,8 & 8,4 & 9,1 & 12,5 \\
+7 ngày & 34.370 & 12,9 & 14,5 & 14,7 & 21,7 \\
+31 ngày & 133.351 & 21,5 & 26,0 & 26,5 & 47,6 \\
+92 ngày & 360.129 & 1,1 & 14,1 & 14,5 & 65,8 \\
+\end{xltabular}
+
+Ở cửa sổ 92 ngày, thời gian lọc chỉ 1,1 ms vì cửa sổ trùng toàn bộ dữ liệu nên phép lọc gần như không phải loại bỏ dòng nào. Các thao tác còn lại đều dưới 70 ms trên quy mô 92 ngày.
+
+\subsection{Khả năng hỗ trợ ra quyết định}
+
+\subsubsection{Kịch bản nghiệp vụ}
+
+Mười ba test case cho ba nhóm người ra quyết định đều đạt. Mỗi câu hỏi được trả lời hai lần: một lần bằng chính code dashboard trên dữ liệu thật, một lần bằng SQL trên Core, Mart hoặc KPI view. Sai số cho phép là $\pm 0{,}01$ USD cho tiền, $\pm 10^{-9}$ cho tỷ lệ và tuyệt đối cho số đếm.
+
+\begin{xltabular}{\textwidth}{>{\raggedright\arraybackslash}p{1.5cm} >{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}X}
+\caption{Kịch bản nghiệp vụ và kết quả chính}
+\label{tab:tmp-eval-business} \\
+\hline
+\textbf{Case} & \textbf{Câu hỏi} & \textbf{Kết quả đã đối chiếu SQL} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Case} & \textbf{Câu hỏi} & \textbf{Kết quả đã đối chiếu SQL} \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+TC1.1 & Kết quả toàn kỳ & 360.129 phiên, 270.154 người dùng, 4.466 đơn, 308.830 USD, CR 1,123\%, AOV 69,15 USD. \\
+TC1.2 & Kênh đóng góp doanh thu lớn nhất & Referral: 173.502 USD, chiếm 56,18\% doanh thu; bảy kênh khớp SQL. \\
+TC1.3 & Tháng có doanh thu cao nhất & Tháng 12/2020: 158.956 USD; 11/2020: 92.994 USD; 01/2021: 56.880 USD. \\
+TC1.4 & Vì sao doanh thu đơn khác doanh thu item & Chênh 79 USD nằm ở 836/4.466 giao dịch, lệch tối đa 4 USD mỗi giao dịch. \\
+TC2.1 & Kênh nhiều traffic nhưng ít chuyển đổi & Organic Search, Direct, Unknown; Email là kênh nhỏ nhưng chuyển đổi tốt. \\
+TC2.2 & Xếp hạng kênh theo doanh thu/phiên & Email 8,42 > Referral 1,64 > Organic Search 0,73 > Direct 0,36 > Paid Search 0,24 USD/phiên. \\
+TC2.3 & Kênh suy giảm tháng 01/2021 & 13 cảnh báo; Affiliate traffic $+231\%$ nhưng CR $-70\%$, doanh thu $-84\%$; Direct doanh thu $-68\%$. \\
+TC2.4 & Organic Search tăng 20\% traffic & Doanh thu kênh tăng 20.565 USD, tương đương $+6{,}66\%$ toàn kỳ. \\
+TC3.1 & Bước rời phễu nhiều nhất & Xem sản phẩm $\rightarrow$ thêm giỏ chỉ 24,36\% đi tiếp; bước shipping đạt 100,01\%. \\
+TC3.2 & Thiết bị kém ở bước thêm giỏ & Desktop 24,17\%, mobile 24,68\%, tablet 23,43\%; CR lần lượt 1,19\%, 1,26\%, 1,13\%. \\
+TC3.3 & Nhóm và sản phẩm bán chạy & Apparel 146.456 USD (47,4\%); Google Zip Hoodie F/C 10.488 USD. \\
+TC3.4 & Ngày bất thường do kinh doanh hay dữ liệu & 11 ngày 0 đơn đều nằm trong hai khoảng thiếu dữ liệu nguồn; 26--31/01 trung bình 358 USD/ngày so với trung vị 3.239 USD/ngày. \\
+TC3.5 & Con số CR lấy từ đâu & CR 294/20.346 = 1,445\%; tử và mẫu trên UI trùng với SQL Core cùng bộ lọc. \\
+\end{xltabular}
+
+Tỷ lệ 100,01\% ở bước shipping xuất hiện vì phễu đếm theo cờ phiên, không theo thứ tự hành vi; có một phiên có \texttt{add\_shipping\_info} nhưng không có \texttt{begin\_checkout}. Đây là hiện tượng của dữ liệu, không phải lỗi làm tròn.
+
+\subsubsection{Tương tác và trực quan hóa}
+
+Bộ kiểm thử dùng \texttt{AppTest} trên dữ liệu BigQuery thật. Đây là kiểm thử chức năng và tốc độ, chưa phải khảo sát người dùng thật.
+
+\begin{xltabular}{\textwidth}{>{\raggedright\arraybackslash}p{1.4cm} >{\raggedright\arraybackslash}p{4.0cm} >{\raggedright\arraybackslash}X >{\centering\arraybackslash}p{1.8cm}}
+\caption{Kiểm thử tương tác dashboard}
+\label{tab:tmp-eval-usability} \\
+\hline
+\textbf{Case} & \textbf{Chức năng} & \textbf{Kết quả} & \textbf{Thời gian} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Case} & \textbf{Chức năng} & \textbf{Kết quả} & \textbf{Thời gian} \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+U0 & Bộ test dashboard có sẵn & 112/112 pass trên dữ liệu mock. & 13,6 giây \\
+U1 & Tải dữ liệu lần đầu & 360.129 phiên và 314.487 dòng sản phẩm; 213 MiB RAM frame. & 17,37 giây \\
+U2 & Hiển thị chín trang & 9/9 trang không exception; lần đầu 15,17 giây, sau đó 0,14--1,25 giây mỗi trang. & 270 ms \\
+U3 & Điều hướng theo vai trò & CMO 6 trang, Manager 6 trang, Specialist 4 trang, Tất cả 9 trang. & -- \\
+U4 & Bộ lọc đa chiều & 25.322 phiên, CR 0,71\%, 10.975 USD. & 23,9 ms \\
+U5 & Drill-down và roll-up & Tổng nút con bằng nút cha ở cả ba phân cấp. & 163 ms \\
+U6 & Mô phỏng what-if & 0\% chênh 0 USD; $+10\%$ traffic cho doanh thu $\times 1{,}10$; CR tối đa 1,00. & -- \\
+U7 & Cảnh báo theo ngưỡng & 10\%, 20\%, 40\% lần lượt 16, 13, 11 cảnh báo. & 47,1 ms \\
+U8 & Truy vết số liệu & Bốn KPI khớp SQL Core. & -- \\
+U9 & Xuất CSV cho Looker Studio & Ba file, mỗi file 305 dòng. & 12,8 giây \\
+\end{xltabular}
+
+Sau lần tải đầu, các thao tác lọc, drill-down, what-if và cảnh báo đều xử lý trong bộ nhớ dưới 0,2 giây. Chỉ trang Truy vết gọi thêm BigQuery khi người dùng nhấn nút kiểm chứng. Looker Studio chỉ nhận snapshot CSV tĩnh, không có kết nối trực tiếp.
+
+\subsubsection{Đối chiếu mục tiêu}
+
+Bốn mươi hai hạng mục gồm sáu mục tiêu dự án, sáu vấn đề kinh doanh, mười chức năng DSS và hai mươi KPI. Ba mươi chín hạng mục đạt trọn, ba hạng mục đạt một phần.
+
+\begin{xltabular}{\textwidth}{>{\raggedright\arraybackslash}p{5.2cm} >{\centering\arraybackslash}p{2.2cm} >{\raggedright\arraybackslash}X}
+\caption{Mức độ đáp ứng mục tiêu và vấn đề kinh doanh}
+\label{tab:tmp-eval-goals} \\
+\hline
+\textbf{Hạng mục} & \textbf{Mức độ} & \textbf{Minh chứng / phần còn thiếu} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Hạng mục} & \textbf{Mức độ} & \textbf{Minh chứng / phần còn thiếu} \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+Sáu mục tiêu dự án & 6/6 & Đối soát 92/92 ngày, 24 quan hệ khóa ngoại, 13 kịch bản nghiệp vụ, 10 case tương tác. \\
+Mười chức năng DSS & 10/10 & Chín trang và bộ lọc dùng chung đều được kiểm thử. \\
+Hai mươi KPI nhóm A, B, C & 20/20 & Định nghĩa thống nhất và UI khớp SQL. \\
+Vấn đề 1, 3, 5 & Đạt & Kho tập trung, phễu theo phiên, một định nghĩa KPI. \\
+Vấn đề 2: hiệu quả chiến dịch & Một phần & Không có chi phí nên không tính ROAS, CPA. \\
+Vấn đề 4: phân khúc & Một phần & Có phân khúc theo thiết bị, vùng, nguồn, hành vi; chưa có RFM hay phân cụm. \\
+Vấn đề 6: ngân sách & Một phần & Có what-if; chưa có dự báo và dữ liệu chi phí. \\
+\end{xltabular}
+
+Với thang Đạt = 1 và Một phần = 0,5, mức độ hoàn thành là
+\[
+\frac{39 + 3 \times 0{,}5}{42} = \frac{40{,}5}{42} \approx 96{,}4\%.
+\]
+
+\subsection{Giới hạn của đánh giá}
+
+\hspace{0.5cm} \textbf{Dữ liệu.} Bộ GA4 obfuscated không có chi phí quảng cáo, hiển thị hay click, nên không tính được ROAS, CPA, CAC hay CPC. Hai khoảng 01--10/11/2020 và 26--31/01/2021 gần như không có giao dịch hợp lệ trong nguồn. 906 purchase với 31.817 USD bị loại vì thiếu mã giao dịch hợp lệ.\medskip
+
+\textbf{Hạ tầng.} Pub/Sub Emulator và DirectRunner chạy cục bộ theo lô ngày, không phải Cloud Pub/Sub hay Dataflow. Kết quả không chứng minh exactly-once, độ trễ streaming thật hay hiệu năng của hạ tầng cloud. Sandbox có thể tự xóa bảng sau thời gian hết hạn và chưa hỗ trợ partition \parencite{bigquery-sandbox}. \medskip
+
+\textbf{Vận hành.} Giám sát tài nguyên dựa trên \texttt{/proc} chỉ hoạt động đúng trên Linux; trên macOS không đo được RAM và không dừng được tiến trình đã đăng ký, dẫn đến các sự cố emulator mồ côi. Retry trong code không tự khắc phục lỗi hạ tầng. Kho dùng full refresh, mỗi lần quét khoảng 20,5 GiB vì staging là view; chưa có incremental load hay lập lịch tự động. \medskip
+
+\textbf{Ứng dụng.} Dashboard nạp toàn bộ khung phiên vào RAM, nên sẽ không mở rộng tuyến tính khi dữ liệu lớn gấp nhiều lần. Vai trò chỉ là điều hướng, không phải phân quyền. Ngoại lai chưa được gắn cờ trên giao diện. Chưa có đánh giá với người dùng thật, SUS hay phỏng vấn. Độ trễ client đo qua proxy công ty, không phải SLA. \medskip
+
+\textbf{Phép đo.} Các ước lượng cho một triệu event là ngoại suy từ hồi quy, không phải kết quả chạy thật. Thời gian replay chỉ có đủ log cho 91/92 ngày. Một số phép so tổng giữa các tầng chỉ so tổng toàn cục, chưa so từng dòng theo ngày hoặc theo kênh. Bộ kiểm thử 22 bản ghi bẩn là fixture có chủ đích, không chứng minh mọi dạng dữ liệu bẩn thực tế đều được xử lý.
