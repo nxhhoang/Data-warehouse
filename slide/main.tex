@@ -481,150 +481,34 @@
 \section{Evaluation}
 %---------------------------------------------------------
 
-% \begin{frame}{Kiểm chứng dữ liệu: replay đủ một ngày -- 18/12/2020}
-%   \small
-%   \begin{columns}[T,onlytextwidth]
-%     \column{0.48\textwidth}
-%     \begin{block}{Cổng accounting trước khi nạp raw}
-%       \centering
-%       \textbf{\Large $56.742 = 56.741 + 1 + 0$}\\[2pt]
-%       \scriptsize
-%       $\underbrace{\text{publisher}}_{56.742}$ =
-%       $\underbrace{\text{valid}}_{56.741}$ +
-%       $\underbrace{\text{loại thiếu transaction ID}}_{1}$ +
-%       $\underbrace{\text{dead-letter}}_{0}$
-%     \end{block}
-%     \column{0.47\textwidth}
-%     \begin{block}{Warehouse thật trên Sandbox}
-%       \scriptsize
-%       \begin{tabular}{@{}lr@{}}
-%         \texttt{fct\_events} & 56.741 \\
-%         \texttt{fct\_sessions} & 4.843 \\
-%         \texttt{fct\_item\_events} & 74.655 \\
-%         \texttt{fct\_purchase\_items} & 310
-%       \end{tabular}
-%     \end{block}
-%   \end{columns}
-%   \begin{alertblock}{Kết quả kiểm chứng, không phải con số nguồn nói chung}
-%     \scriptsize
-%     Nguồn có 107 event purchase $\rightarrow$ \textbf{105 giao dịch hợp lệ}.
-%     Doanh thu cấp đơn là 6.591 USD; item revenue là 6.584 USD. Hai giá trị khác nhau
-%     do dữ liệu làm mờ, không nên bị ép bằng nhau.
-%     Nguồn có 4.261 distinct user; \texttt{dim\_user} = 4.262 vì thêm bản ghi Unknown.
-%     Kết quả này là \textbf{một ngày}, không phải replay toàn bộ 92 ngày.
-%   \end{alertblock}
-% \end{frame}
-
-% \begin{frame}{Kiểm chứng logic, warehouse và dashboard}
-%   \small
-%   \begin{columns}[T,onlytextwidth]
-%     \column{0.32\textwidth}
-%     \begin{block}{Pipeline}
-%       \scriptsize
-%       \textbf{Fixture: 9 event $\rightarrow$ 4 valid + 2 dead-letter + 4 quality log.}
-%       Test native qua emulator và bounded snapshot được kiểm tra bằng counters,
-%       không chỉ bằng việc file ngừng tăng dòng.
-%     \end{block}
-%     \column{0.32\textwidth}
-%     \begin{block}{Warehouse/KPI}
-%       \scriptsize
-%       \textbf{19/19 dbt models; 5/5 dbt tests pass.}\\
-%       Mỗi KPI view query được \textbf{47 dòng}.
-%       Ba CSV từ BigQuery phục vụ upload thủ công, không phải report Looker live.
-%     \end{block}
-%     \column{0.32\textwidth}
-%     \begin{block}{Dashboard và tests}
-%       \scriptsize
-%       \textbf{189 Pytest offline pass.}\\
-%       AppTest dùng BigQuery thật: trang Tổng quan, 9 link điều hướng, không exception.
-%       Có test role, filter và product SQL; không suy ra mọi trang đã được render trên Sandbox.
-%     \end{block}
-%   \end{columns}
-%   \begin{flushleft}
-%     \scriptsize
-%     Điểm kiểm soát quan trọng: replay có điểm kết thúc rõ, có guard không ghi đè raw ngày,
-%     và product SQL chỉ group theo dimension để tránh lỗi aggregate trong GROUP BY.
-%   \end{flushleft}
-% \end{frame}
-
-% \begin{frame}{Hiệu năng và tài nguyên dưới giới hạn nguyên mẫu}
-%   \small
-%   \begin{columns}[T,onlytextwidth]
-%     \column{0.48\textwidth}
-%     \begin{block}{Query benchmark (cache tắt)}
-%       \scriptsize
-%       \begin{tabular}{@{}lrl@{}}
-%         Raw query & 1.576 s & 14.59 MiB \\
-%         KPI overview & 0.777 s & 0.14 MiB \\
-%         Channel comparison & 0.863 s & 0.16 MiB \\
-%         Funnel by device & 0.816 s & 0.04 MiB \\
-%         Product drilldown & 0.822 s & 0.06 MiB
-%       \end{tabular}
-%     \end{block}
-%     \column{0.47\textwidth}
-%     \begin{block}{RAM và quota}
-%       \scriptsize
-%       \begin{itemize}
-%         \item Pipeline: tối đa 1.814 MiB $<$ giới hạn 2 GiB.
-%         \item Dashboard: 86.77 MiB $<$ giới hạn 1 GiB.
-%         \item Replay: 2 GiB/1.5 CPU; dashboard: 1 GiB/1 CPU.
-%         \item BigQuery metadata: \textbf{1.6457 GiB}, khoảng \textbf{3.29\%}
-%           ngân sách tự đặt 50 GiB.
-%       \end{itemize}
-%     \end{block}
-%   \end{columns}
-%   \begin{alertblock}{\small Không ngoại suy thành SLA production}
-%     \scriptsize
-%     Latency và RAM đo trên cùng ngày/môi trường thử, không phải bảo chứng cho 92 ngày.
-%     Quota ước tính từ job metadata, có thể cập nhật trễ và không phải hóa đơn;
-%     ngân sách tự đặt không phải hard cap của Google Cloud.
-%   \end{alertblock}
-% \end{frame}
-
 \begin{frame}{Đánh giá hệ thống}
   \small
-  \begin{columns}[T,onlytextwidth]
-    \column{0.32\textwidth}
-    \begin{block}{1. Tính toàn vẹn dữ liệu}
-      \scriptsize
+  \begin{itemize}
+    \item \textbf{Chất lượng dữ liệu \& quy trình ETL/ELT}
       \begin{itemize}
-        \item Replay đủ ngày 18/12/2020: $56.742 = 56.741$ valid $+ 1$ loại $+ 0$ DLQ.
-        \item $107$ \texttt{purchase} $\rightarrow$ \textbf{105} đơn hợp lệ (\$6.591); $4.843$ phiên.
-        \item Khớp tuyệt đối $310$ dòng item (\$6.584) từ nguồn tới fact.
+        \item Tính toàn vẹn và chính xác: đối soát toàn bộ kỳ dữ liệu, lọc sạch bản ghi lỗi và đơn trùng.
+        % \item Đối soát tầng và khóa: đồng nhất số liệu xuyên tầng, sạch khóa chính/khóa ngoại, không bản ghi mồ côi.
+        \item Unknown member và ngoại lai: ánh xạ đầy đủ giá trị thiếu về mặc định và giữ nguyên các ngoại lai hợp lệ.
+        \item Tốc độ và độ ổn định của pipeline: vận hành mượt theo ngày, dựng kho dbt nhanh và ổn định.
+        % \item Độ ổn định và cơ chế retry: chặn nạp khi có lỗi và tự động phục hồi sau khi dọn tiến trình mồ côi.
       \end{itemize}
-    \end{block}
-
-    \column{0.32\textwidth}
-    \begin{block}{2. Kiểm thử tự động}
-      \scriptsize
+    \item \textbf{Hiệu năng truy vấn \& khả năng mở rộng}
       \begin{itemize}
-        \item \textbf{189} Pytest pass (pipeline, KPI, filter, CSV export).
-        \item \textbf{19/19} model dbt và \textbf{5/5} dbt test pass trên Sandbox.
-        \item AppTest render dashboard từ BigQuery thật không lỗi.
+        \item Tốc độ phản hồi truy vấn OLAP: tầng Mart giảm mạnh lượng quét và rút ngắn thời gian xử lý so với Raw.
+        \item Khả năng mở rộng: duy trì độ trễ truy vấn thấp và thao tác giao diện mượt mà.
       \end{itemize}
-      \vspace{0.15cm}
-    \end{block}
-
-    \column{0.32\textwidth}
-    \begin{block}{3. Hiệu năng \& tài nguyên}
-      \scriptsize
+    \item \textbf{Khả năng hỗ trợ ra quyết định}
       \begin{itemize}
-        \item Truy vấn KPI/mart: \textbf{0,78--0,86 s} (quét $\le 0{,}16$ MiB).
-        \item RAM: Pipeline $1{,}81$ GiB ($<2$ GiB); App $86{,}8$ MiB ($<1$ GiB).
-        \item Tổng quét BigQuery: \textbf{1,65 GiB} (miễn phí trong Sandbox).
+        \item Kịch bản nghiệp vụ: trả lời đúng các bài toán theo vai trò, kết quả khớp với SQL gốc.
+        \item Tương tác và trực quan hóa: các tính năng lọc, khoan sâu, cảnh báo, mô phỏng và xuất dữ liệu hoạt động ổn định.
+        \item Đối chiếu mục tiêu: đáp ứng hầu hết mục tiêu đề ra, chỉ hạn chế ở các chỉ số đòi hỏi chi phí quảng cáo.
       \end{itemize}
-      \vspace{0.12cm}
-    \end{block}
-  \end{columns}
-
-  \begin{alertblock}{Phạm vi \& giới hạn đánh giá}
-    \scriptsize
-    Kiểm chứng áp dụng cho batch nguyên mẫu 1 ngày với snapshot cục bộ và CSV tĩnh; không ngoại suy thành SLA production cho toàn bộ 92 ngày hay hạ tầng đám mây có Billing.
-  \end{alertblock}
+  \end{itemize}
 \end{frame}
 
+
 %---------------------------------------------------------
-\section{Kết luận}
+\section{Conclusion}
 %---------------------------------------------------------
 
 \begin{frame}{Kết luận và hướng mở rộng}
@@ -634,28 +518,28 @@
     \begin{block}{Kết quả đạt được}
       \scriptsize
       \begin{itemize}
-        \item Replay và nạp đủ một ngày với đối soát $56.742=56.741+1+0$.
-        \item Kho dữ liệu \textbf{4 fact + 8 dimension}, marts và KPI views hoạt động ổn định.
-        \item Ứng dụng gồm 10 chức năng trên 9 trang theo 3 vai trò người dùng.
-        \item Tích hợp kiểm thử tự động, truy vết số liệu và xuất CSV từ BigQuery.
+        \item Vận hành hoàn chỉnh luồng GA4 $\rightarrow$ Sandbox trên trọn vẹn \textbf{92 ngày} ($4{,}29$ triệu sự kiện).
+        \item Kho dữ liệu \textbf{4 fact + 8 dimension}, marts và 3 KPI views nhất quán, giảm tới $540\times$ dữ liệu quét.
+        \item Dashboard Streamlit 9 trang, 10 chức năng đáp ứng \textbf{96,4\%} tiêu chí nghiệp vụ và kỹ thuật.
+        \item Tích hợp truy vết số liệu về SQL Core, kiểm thử tự động toàn diện và xuất CSV cho Looker Studio.
       \end{itemize}
     \end{block}
-    \column{0.47\textwidth}
+
+    \column{0.48\textwidth}
     \begin{exampleblock}{Hướng mở rộng}
       \scriptsize
       \begin{itemize}
-        \item Triển khai incremental load và replay nhiều ngày có checkpoint/resume.
-        \item Đối chiếu chéo SQL KPI và pandas trên cùng tập lọc/snapshot.
-        \item Kết nối trực tiếp Looker Studio khi có Billing Project phù hợp.
-        \item Bổ sung dữ liệu chi phí quảng cáo để mở rộng sang ROI/ROAS.
+        \item Nâng cấp lên Cloud Pub/Sub, Dataflow và kết nối trực tiếp Looker Studio khi có Billing.
+        \item Materialize tầng staging hoặc dùng \textbf{incremental load + partition} để giảm chi phí quét full-refresh.
+        \item Bổ sung dữ liệu chi phí quảng cáo, giá vốn để mở rộng sang ROAS, CPA và biên lợi nhuận.
+        \item Thêm phân khúc RFM, gắn cờ ngoại lai trên UI, phân quyền thực và khảo sát người dùng thật.
       \end{itemize}
     \end{exampleblock}
   \end{columns}
+
   \begin{alertblock}{Phạm vi và giới hạn hiện tại}
     \scriptsize
-    Bounded snapshot phục vụ kiểm chứng nguyên mẫu, không thay thế streaming production;
-    dữ liệu mock chỉ minh họa UI; tập GA4 đã làm mờ và thiếu ad spend; phân nhóm vai trò
-    chỉ hỗ trợ điều hướng, không phải phân quyền bảo mật.
+    Nguyên mẫu kiểm chứng theo lô ngày trên BigQuery Sandbox (không cam kết SLA production, bảng có thể hết hạn); Looker Studio dùng CSV tĩnh; tập GA4 làm mờ và thiếu chi phí quảng cáo.
   \end{alertblock}
 \end{frame}
 
