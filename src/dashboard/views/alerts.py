@@ -7,17 +7,15 @@ from src.dashboard import kpi
 from src.dashboard.analysis import alerts as al
 from src.dashboard.analysis.funnel import tracked_days_only
 from src.dashboard.context import PageContext
-from src.dashboard.views.common import data_gap_badge
+from src.dashboard.views.common import active_filters, data_gap_badge
 from src.dashboard.filters import apply_filters
 from src.dashboard.formatting import fmt_value
 
 GROUPINGS = {"Kênh": "channel_group", "Chiến dịch": "campaign", "Nguồn / Medium": "source_medium"}
 WINDOWS = {"7 ngày": 7, "14 ngày": 14, "28 ngày": 28}
-# Reserved status colours, always paired with the text label
-STATUS_STYLE = {
-    al.SERIOUS: "background-color: #fde2e1; color: #9f1f1b; font-weight: 600",
-    al.WARNING: "background-color: #fef0c7; color: #7a4b00; font-weight: 600",
-}
+# Status shown as a coloured mark plus its label: readable on light and dark
+# themes alike, and never colour alone
+STATUS_MARK = {al.SERIOUS: "🔴", al.WARNING: "🟠"}
 
 
 def _pct_slider(label: str, default: float, key: str, help: str) -> float:
@@ -28,6 +26,7 @@ def _pct_slider(label: str, default: float, key: str, help: str) -> float:
 def render(ctx: PageContext) -> None:
     """Draw the alerts page."""
     st.title("Cảnh báo theo ngưỡng")
+    active_filters(ctx)
     sessions, f = ctx.sessions, ctx.filters
 
     left, mid, right = st.columns(3)
@@ -76,6 +75,7 @@ def render(ctx: PageContext) -> None:
         st.success("Không có chỉ số nào vượt ngưỡng trong kỳ này.", icon=":material/check_circle:")
         return
     shown = table.assign(
+        severity=table["severity"].map(lambda s: f"{STATUS_MARK.get(s, '')} {s}".strip()),
         previous=[fmt_value(v, kpi.unit(k)) for v, k in zip(table["previous"], table["kpi_id"])],
         current=[fmt_value(v, kpi.unit(k)) for v, k in zip(table["current"], table["kpi_id"])],
         change=table["change"].map(lambda v: ("+" if v >= 0 else "") + fmt_value(v, "%")),
@@ -83,5 +83,4 @@ def render(ctx: PageContext) -> None:
         "severity": "Mức độ", "group": group_label, "rule": "Quy tắc",
         "previous": "Kỳ trước", "current": "Kỳ hiện tại", "change": "Thay đổi",
     })
-    st.dataframe(shown.style.map(lambda v: STATUS_STYLE.get(v, ""), subset=["Mức độ"]),
-                 hide_index=True, width="stretch")
+    st.dataframe(shown, hide_index=True, width="stretch")

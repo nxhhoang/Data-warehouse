@@ -424,3 +424,36 @@ def test_verification_sql_applies_every_filter():
 def test_data_gap_note_lists_every_overlapping_gap():
     note = kpi.data_gap_note(pd.Timestamp("2020-11-01"), pd.Timestamp("2021-01-31"))
     assert "01–10/11/2020" in note and "26–31/01/2021" in note
+
+
+# Executives read the trace page's business layer: no SQL, event or table names
+TECHNICAL_TOKENS = ("SUM(", "COUNT", "NULLIF", "SELECT", "_", "transaction_id", "view_item",
+                    "add_to_cart", "first_visit", "fct", "core.")
+
+
+def _business_texts(kpi_id):
+    num_key, den_key, _ = trace.COMPONENTS[kpi_id]
+    lists = trace.scope(kpi_id)
+    labels = [trace.BASE[k][0] for k in (num_key, den_key) if k]
+    return [trace.DEFINITIONS[kpi_id], trace.calculation_words(kpi_id), *labels,
+            *lists["included"], *lists["excluded"], *lists["notes"]]
+
+
+@pytest.mark.parametrize("kpi_id", list(trace.COMPONENTS))
+def test_trace_business_layer_is_plain_language(kpi_id):
+    texts = _business_texts(kpi_id)
+    assert trace.DEFINITIONS[kpi_id] and trace.scope(kpi_id)["included"]
+    for text in texts:
+        assert not any(token in text for token in TECHNICAL_TOKENS), text
+
+
+def test_trace_scope_names_the_excluded_purchases_for_order_kpis():
+    for kpi_id in ("orders", "revenue_usd", "aov_usd", "conversion_rate"):
+        assert any("883" in line for line in trace.scope(kpi_id)["excluded"])
+    assert trace.scope("sessions")["excluded"] == []
+
+
+def test_trace_calculation_words():
+    assert trace.calculation_words("aov_usd") == "Doanh thu chia cho số đơn hàng."
+    assert trace.calculation_words("orders") == "Đếm trực tiếp: số đơn hàng."
+    assert trace.calculation_words("cart_abandonment_rate").startswith("100% trừ đi")

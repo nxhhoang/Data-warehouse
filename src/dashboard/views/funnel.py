@@ -8,6 +8,7 @@ from src.dashboard import kpi
 from src.dashboard.analysis import funnel
 from src.dashboard.config import DIMENSIONS
 from src.dashboard.context import PageContext
+from src.dashboard.views.common import active_filters
 from src.dashboard.formatting import fmt_value, style_figure
 
 MIN_SESSIONS = 100
@@ -116,6 +117,7 @@ def _render_products(ctx: PageContext) -> None:
 def render(ctx: PageContext) -> None:
     """Draw the funnel page."""
     st.title("Phễu chuyển đổi")
+    active_filters(ctx)
     tracked_only = st.toggle(
         "Chỉ tính các ngày có ghi nhận add_to_cart", value=True, key="fn_tracked",
         help="add_to_cart vắng mặt trong 18/92 ngày. Bỏ các ngày đó để tỷ lệ thêm giỏ và "

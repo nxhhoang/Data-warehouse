@@ -8,7 +8,7 @@ import streamlit as st
 from src.dashboard import kpi
 from src.dashboard.analysis import scenario as sc
 from src.dashboard.context import PageContext
-from src.dashboard.views.common import data_gap_badge
+from src.dashboard.views.common import active_filters, data_gap_badge
 from src.dashboard.formatting import (NEUTRAL, fmt_delta, fmt_signed_usd, fmt_value,
                                       series, style_figure)
 
@@ -67,6 +67,7 @@ def _waterfall(result: pd.DataFrame, totals: dict) -> go.Figure:
 def render(ctx: PageContext) -> None:
     """Draw the scenario page."""
     st.title("Mô phỏng kịch bản")
+    active_filters(ctx)
     df = ctx.filtered
     if df.empty:
         st.warning("Không có phiên nào khớp bộ lọc hiện tại.")

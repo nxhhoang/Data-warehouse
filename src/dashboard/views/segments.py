@@ -9,7 +9,9 @@ from src.dashboard import kpi
 from src.dashboard.analysis import segments as seg
 from src.dashboard.config import DIMENSIONS
 from src.dashboard.context import PageContext
-from src.dashboard.formatting import fmt_value, kpi_display_table, series, style_figure
+from src.dashboard.views.common import active_filters
+from src.dashboard.formatting import (SHARE, fmt_value, kpi_display_table, series, show_table,
+                                      style_figure)
 
 SEGMENT_DIMENSIONS = ("Thiết bị", "Châu lục", "Quốc gia", "Kênh", "Người dùng mới/cũ",
                       "Mức tương tác", "Loại trang vào")
@@ -56,10 +58,12 @@ def _render_profile(df) -> None:
                 f"gấp {_fmt_index(best['rps_index'])} mức trung bình.", icon=":material/insights:")
 
     shown = kpi_display_table(table, by, dim_label, seg.PROFILE_KPIS)
-    shown.insert(2, "Tỷ trọng phiên", table["session_share"].map(lambda v: fmt_value(v, "%")))
-    shown["Chỉ số CR (TB = 1)"] = table["cr_index"].map(_fmt_index)
-    shown["Chỉ số DT/phiên (TB = 1)"] = table["rps_index"].map(_fmt_index)
-    st.dataframe(shown, hide_index=True, width="stretch")
+    shown.insert(2, "Tỷ trọng phiên", table["session_share"])
+    shown["Chỉ số CR (TB = 1)"] = table["cr_index"]
+    shown["Chỉ số DT/phiên (TB = 1)"] = table["rps_index"]
+    shown.attrs["units"].update({"Tỷ trọng phiên": SHARE, "Chỉ số CR (TB = 1)": _fmt_index,
+                                 "Chỉ số DT/phiên (TB = 1)": _fmt_index})
+    show_table(shown)
 
 
 def _render_cross(df) -> None:
@@ -91,6 +95,7 @@ def _render_cross(df) -> None:
 def render(ctx: PageContext) -> None:
     """Draw the segmentation page."""
     st.title("Phân khúc khách hàng")
+    active_filters(ctx)
     df = ctx.filtered
     if df.empty:
         st.warning("Không có phiên nào khớp bộ lọc hiện tại.")

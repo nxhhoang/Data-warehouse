@@ -70,7 +70,9 @@ shared filters remain available to every role.
 
 Choosing a new role opens that role's first visible page. The selected role
 is restored with the same value across Streamlit reruns, including a temporary
-`None` widget state during navigation. Definitions are centralized in
+`None` widget state during navigation. The sidebar groups the visible links under headings
+(`NAV_SECTIONS`: Phân tích, Theo dõi & kế hoạch, Kiểm chứng; Tổng quan has none) and
+hides a heading when the role sees none of its pages. Definitions are centralized in
 `src/dashboard/roles.py`, with tests in `tests/test_dashboard_roles.py` and
 `tests/test_dashboard_management_ui.py`.
 
@@ -88,7 +90,7 @@ is restored with the same value across Streamlit reruns, including a temporary
 | `../../.streamlit/config.toml` | Theme: Inter font, light and dark colours, chart palette. Read from the working directory, so run the app from the repository root |
 | `context.py` | `PageContext` handed to every page |
 | `analysis/` | Pure-pandas logic per feature (`compare.py`, `channel_quality.py`, `funnel.py`, `drilldown.py`, `segments.py`, `alerts.py`, `scenario.py`, `trace.py`), unit tested |
-| `views/overview.py` | Feature 1: executive overview |
+| `views/overview.py` | Feature 1: executive overview: KPI tiles with sparklines, trend and channel cards |
 | `views/compare.py` | Feature 3: groups side by side with ranking; two periods |
 | `views/channel_quality.py` | Feature 4: volume vs quality quadrants |
 | `views/funnel.py` | Feature 5: 6-step funnel, segments heatmap, product groups |
@@ -96,7 +98,7 @@ is restored with the same value across Streamlit reruns, including a temporary
 | `views/segments.py` | Feature 7: segment profiles against the average, two-dimension matrix |
 | `views/alerts.py` | Feature 8: threshold alerts, latest window vs the one before |
 | `views/scenario.py` | Feature 9: per-channel traffic / conversion what-if |
-| `views/trace.py` | Feature 10: definition, numerator/denominator, lineage, source sessions, warehouse check |
+| `views/trace.py` | Feature 10, two layers. Business (default): plain definition, calculation in words and as an equation with real numbers, included / excluded, KPI by channel, reconciliation badge. Technical (collapsed expander): dictionary formula and SQL, lineage, source sessions, warehouse check. Executive-facing text lives in `analysis/trace.py` and is tested to contain no SQL, event or table names |
 
 ## Rules
 
@@ -108,6 +110,12 @@ is restored with the same value across Streamlit reruns, including a temporary
 - Ratios are recomputed from numerators/denominators after filtering (`kpi.summarize`);
   never sum or average ratio columns.
 - KPI names, units and formulas shown to users come from `kpi_dictionary.yaml`.
+- Tables keep numeric values so a column header sorts by value: build them with
+  `formatting.kpi_display_table` (units in `.attrs["units"]`, share columns as `SHARE`)
+  and draw them with `formatting.show_table`, which formats numbers the Vietnamese way
+  and turns shares into progress bars. Each page calls `views/common.active_filters`
+  under its title, so the sidebar filters in force are always visible.
+- Status colours (alerts) always come with an icon and a label, never colour alone.
 - To change a feature: logic lives in `analysis/<feature>.py` (no Streamlit, unit tested in
   `tests/test_dashboard_analysis.py`), the page in `views/<feature>.py` with `render(ctx)`,
   registered in `app.py`. Links between pages go through `ctx.pages[url_path]`.

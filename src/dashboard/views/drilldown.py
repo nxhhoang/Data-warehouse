@@ -7,8 +7,8 @@ import streamlit as st
 from src.dashboard import kpi
 from src.dashboard.analysis import drilldown as dd
 from src.dashboard.context import PageContext
-from src.dashboard.views.common import data_gap_badge
-from src.dashboard.formatting import fmt_value, kpi_display_table, style_figure
+from src.dashboard.views.common import active_filters, data_gap_badge
+from src.dashboard.formatting import SHARE, fmt_value, kpi_display_table, show_table, style_figure
 
 SESSION_KPIS = ("sessions", "users", "conversion_rate", "orders", "revenue_usd",
                 "revenue_per_session_usd", "revenue_share_total")
@@ -77,19 +77,20 @@ def _chart(table, hier: dd.Hierarchy, level: dd.Level) -> None:
 
 def _display_table(table, hier: dd.Hierarchy, level: dd.Level):
     if hier.source == "sessions":
-        shown = kpi_display_table(table, "label", level.label, SESSION_KPIS)
         # The share is relative to the parent node, not to channels
-        return shown.rename(columns={kpi.label("revenue_share_total"): "Tỷ trọng doanh thu trong cấp trên"})
-    shown = table[["label", *PRODUCT_LABELS]].copy()
-    for col, (_, unit) in PRODUCT_LABELS.items():
-        shown[col] = shown[col].map(lambda v, u=unit: fmt_value(v, u))
-    return shown.rename(columns={"label": level.label,
-                                 **{k: v[0] for k, v in PRODUCT_LABELS.items()}})
+        return kpi_display_table(table, "label", level.label, SESSION_KPIS,
+                                 labels={"revenue_share_total": PRODUCT_LABELS["revenue_share"][0]})
+    shown = table[["label", *PRODUCT_LABELS]].rename(
+        columns={"label": level.label, **{k: v[0] for k, v in PRODUCT_LABELS.items()}})
+    shown.attrs["units"] = {name: SHARE if k == "revenue_share" else unit
+                            for k, (name, unit) in PRODUCT_LABELS.items()}
+    return shown
 
 
 def render(ctx: PageContext) -> None:
     """Draw the drill-down page."""
     st.title("Phân tích chi tiết")
+    active_filters(ctx)
     names = [h.name for h in dd.HIERARCHIES]
     name = st.segmented_control("Hướng phân tích", names, default=names[0], key="dd_hier") or names[0]
     hier = next(h for h in dd.HIERARCHIES if h.name == name)
@@ -120,8 +121,8 @@ def render(ctx: PageContext) -> None:
     if drillable:
         next_label = hier.levels[len(path) + 1].label.lower()
         st.caption(f"Chọn một dòng để xem theo {next_label}.")
-    event = st.dataframe(
-        _display_table(table, hier, level), hide_index=True, width="stretch",
+    event = show_table(
+        _display_table(table, hier, level),
         on_select="rerun" if drillable else "ignore", selection_mode="single-row",
         key=f"dd_table_{hier.source}_{name}_{len(path)}_{hash(path)}",
     )

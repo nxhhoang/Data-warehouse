@@ -66,14 +66,17 @@ def _vn(number: float, decimals: int) -> str:
     return text.replace(",", "_").replace(".", ",").replace("_", ".")
 
 
-def fmt_value(value: float, unit: str) -> str:
-    """Format a KPI value according to its dictionary ``unit``."""
+def fmt_value(value: float, unit: str, whole_usd: bool = False) -> str:
+    """Format a KPI value according to its dictionary ``unit``.
+
+    ``whole_usd`` drops the cents, for large amounts in narrow tiles and labels.
+    """
     if value is None or (isinstance(value, float) and math.isnan(value)):
         return "—"
     if unit == "%":
         return _vn(value * 100, 2) + "%"
     if unit.startswith("USD"):
-        return "$" + _vn(value, 2)
+        return "$" + _vn(value, 0 if whole_usd else 2)
     if float(value).is_integer():
         return _vn(value, 0)
     return _vn(value, 2)
@@ -94,8 +97,17 @@ def fmt_signed_usd(value: float) -> str:
     return ("+" if value > 0 else "−") + fmt_value(abs(value), "USD")
 
 
-def kpi_display_table(table, key_col: str, key_label: str, kpi_ids, extra=None):
-    """Copy of ``table`` with KPI columns formatted and renamed for st.dataframe.
+# Unit marker for a 0–1 share: drawn as a bar in tables instead of as text
+SHARE = "share"
+
+
+def kpi_display_table(table, key_col: str, key_label: str, kpi_ids, extra=None, labels=None):
+    """Copy of ``table`` with KPI columns renamed for :func:`show_table`.
+
+    Values stay numeric so a click on a column header sorts by value, not by
+    the text; :func:`show_table` formats them. Each KPI column's unit is kept
+    in ``.attrs["units"]`` (display name -> unit), which pandas carries through
+    insert, rename and column assignment.
 
     Parameters
     ----------
@@ -107,14 +119,38 @@ def kpi_display_table(table, key_col: str, key_label: str, kpi_ids, extra=None):
         KPI ids (dictionary) to show, in order.
     extra : dict, optional
         Other column -> display name, appended unformatted.
+    labels : dict, optional
+        KPI id -> display name replacing the dictionary name.
     """
     from src.dashboard import kpi
 
-    extra = extra or {}
+    extra, labels = extra or {}, labels or {}
+    names = {k: labels.get(k, kpi.label(k)) for k in kpi_ids}
     shown = table[[key_col, *kpi_ids, *extra]].copy()
-    for kpi_id in kpi_ids:
-        shown[kpi_id] = shown[kpi_id].map(lambda v, u=kpi.unit(kpi_id): fmt_value(v, u))
-    return shown.rename(columns={key_col: key_label, **{k: kpi.label(k) for k in kpi_ids}, **extra})
+    shown = shown.rename(columns={key_col: key_label, **names, **extra})
+    shown.attrs["units"] = {names[k]: SHARE if k == "revenue_share_total" else kpi.unit(k)
+                            for k in kpi_ids}
+    return shown
+
+
+def show_table(df, **kwargs):
+    """st.dataframe of ``df`` with Vietnamese number display that still sorts by value.
+
+    Columns listed in ``df.attrs["units"]`` are formatted with :func:`fmt_value`
+    (or with the callable given as their unit); :data:`SHARE` columns become
+    progress bars. Other keyword arguments go to st.dataframe.
+    """
+    import streamlit as st
+
+    units = {c: u for c, u in df.attrs.get("units", {}).items() if c in df.columns}
+    formats = {c: u if callable(u) else (lambda v, u=u: fmt_value(v, u))
+               for c, u in units.items() if u != SHARE}
+    config = {c: st.column_config.ProgressColumn(min_value=0.0, max_value=1.0, format="percent")
+              for c, u in units.items() if u == SHARE}
+    config.update(kwargs.pop("column_config", None) or {})
+    kwargs.setdefault("hide_index", True)
+    kwargs.setdefault("width", "stretch")
+    return st.dataframe(df.style.format(formats, na_rep="—"), column_config=config, **kwargs)
 
 
 def style_figure(fig, height: int = 360):

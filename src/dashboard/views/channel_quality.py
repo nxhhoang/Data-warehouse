@@ -8,8 +8,9 @@ import streamlit as st
 from src.dashboard import kpi
 from src.dashboard.analysis import channel_quality as cq
 from src.dashboard.context import PageContext
+from src.dashboard.views.common import active_filters
 from src.dashboard.formatting import (NEUTRAL, channel_colors, fmt_value, kpi_display_table,
-                                      style_figure, surface)
+                                      show_table, style_figure, surface)
 
 MIN_SESSIONS = 100
 TOP_SOURCES = 15
@@ -67,6 +68,7 @@ def _scatter(table, by: str, quality_kpi: str, volume_cut: float, quality_cut: f
 def render(ctx: PageContext) -> None:
     """Draw the channel quality page."""
     st.title("Chất lượng kênh")
+    active_filters(ctx)
     df = ctx.filtered
     if df.empty:
         st.warning("Không có phiên nào khớp bộ lọc hiện tại.")
@@ -95,4 +97,4 @@ def render(ctx: PageContext) -> None:
     table_kpis = (BASE_TABLE_KPIS[0], quality_kpi, *BASE_TABLE_KPIS[1:])
     shown = kpi_display_table(table, by, dim_label, table_kpis,
                               extra={"quadrant": "Phân loại", "advice": "Gợi ý"})
-    st.dataframe(shown, hide_index=True, width="stretch")
+    show_table(shown)

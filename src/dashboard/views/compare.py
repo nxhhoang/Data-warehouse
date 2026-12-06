@@ -9,9 +9,9 @@ from src.dashboard import kpi
 from src.dashboard.analysis import compare
 from src.dashboard.config import DIMENSIONS
 from src.dashboard.context import PageContext
-from src.dashboard.views.common import data_gap_badge
+from src.dashboard.views.common import active_filters, data_gap_badge
 from src.dashboard.formatting import (fmt_delta, fmt_value,
-                                      kpi_display_table, series, style_figure)
+                                      kpi_display_table, series, show_table, style_figure)
 
 MIN_SESSIONS = 100
 DEFAULT_GROUPS = 5
@@ -49,7 +49,7 @@ def _render_groups(ctx: PageContext) -> None:
     shown = kpi_display_table(table, by, dim_label, compare.COMPARE_KPIS,
                               extra={"note": "Ghi chú"})
     shown.insert(0, "Hạng", table["rank"])
-    st.dataframe(shown, hide_index=True, width="stretch")
+    show_table(shown)
 
 
 def _period_input(label: str, default, key: str, bounds):
@@ -104,6 +104,7 @@ def _render_periods(ctx: PageContext) -> None:
 def render(ctx: PageContext) -> None:
     """Draw the comparison page."""
     st.title("So sánh hiệu suất")
+    active_filters(ctx)
     if ctx.filtered.empty:
         st.warning("Không có phiên nào khớp bộ lọc hiện tại.")
         return

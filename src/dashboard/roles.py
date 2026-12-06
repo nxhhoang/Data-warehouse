@@ -29,6 +29,15 @@ PAGE_URLS = (
     "truy-vet",
 )
 
+# Sidebar groups, each a contiguous run of PAGE_URLS so grouping never
+# reorders pages. The first group has no heading: it is the home link.
+NAV_SECTIONS = (
+    ("", ("tong-quan",)),
+    ("Phân tích", ("so-sanh", "chat-luong-kenh", "pheu", "chi-tiet", "phan-khuc")),
+    ("Theo dõi & kế hoạch", ("canh-bao", "mo-phong")),
+    ("Kiểm chứng", ("truy-vet",)),
+)
+
 ROLE_PAGES = {
     # Executive overview, investment comparison and scenario planning.
     "cmo": frozenset({
@@ -68,6 +77,25 @@ def allowed_paths(role: str) -> tuple[str, ...]:
     if role not in ROLE_PAGES:
         raise ValueError(f"Unknown management role: {role!r}")
     return tuple(path for path in PAGE_URLS if path in ROLE_PAGES[role])
+
+
+def nav_sections(role: str) -> list[tuple[str, tuple[str, ...]]]:
+    """Return the sidebar groups for a role, without the groups it cannot see.
+
+    Parameters
+    ----------
+    role : str
+        One of the keys in ROLE_LABELS or "all".
+
+    Returns
+    -------
+    list of (str, tuple of str)
+        (heading, visible URL paths) in navigation order; heading "" means
+        the links are drawn without a heading.
+    """
+    visible = set(allowed_paths(role))
+    groups = [(label, tuple(p for p in paths if p in visible)) for label, paths in NAV_SECTIONS]
+    return [(label, paths) for label, paths in groups if paths]
 
 
 def first_page(role: str) -> str:
