@@ -264,7 +264,7 @@ Chuyển đổi là sự kiện \texttt{purchase} được ghi nhận theo ngu�
 
     \item \textbf{Phân tích chất lượng kênh:} Đối chiếu quy mô lưu lượng với chất lượng lưu lượng (tương tác, chuyển đổi, doanh thu/phiên), giúp phân biệt kênh ``nhiều truy cập nhưng ít đơn'' với kênh ``ít truy cập nhưng chuyển đổi tốt''.
 
-    \item \textbf{Phân tích phễu chuyển đổi:} Từ xem sản phẩm đến mua hàng, chỉ ra bước có tỷ lệ rời bỏ cao nhất; có thể chia theo kênh, thiết bị hoặc nhóm sản phẩm.
+    \item \textbf{Phân tích phễu chuyển đổi:} Từ xem sản phẩm đến mua hàng, chỉ ra bước có tỷ lệ rời bỏ cao nhất; có thể chia theo kênh, thiết bị hoặc nhóm hành vi. Tab nhóm sản phẩm chỉ tổng hợp các số đo ở cấp mặt hàng, không phải phễu sáu bước theo phiên.
 
     \item \textbf{Phân tích chi tiết:} Từ kênh xuống chiến dịch, từ tháng xuống ngày, từ nhóm sản phẩm xuống sản phẩm.
 
@@ -352,7 +352,7 @@ Chế độ ``CMO'' mở đầu tiên trang Tổng quan, ``Manager'' mở trang 
         4. Khó phân khúc khách hàng &
         Phân tích theo thiết bị, vùng, nguồn, hành vi &
         Một phần &
-        CMO, E-commerce \& Content Specialist \\
+        E-commerce \& Content Specialist; CMO qua chế độ ``Tất cả'' \\
 
         5. Báo cáo chậm, thiếu nhất quán &
         ETL tự động; dashboard có bộ lọc; định nghĩa KPI duy nhất &
@@ -362,20 +362,22 @@ Chế độ ``CMO'' mở đầu tiên trang Tổng quan, ``Manager'' mở trang 
         6. Khó dự báo và phân bổ ngân sách &
         Phân tích chất lượng kênh làm cơ sở ưu tiên nguồn lực; mô phỏng kịch bản theo lưu lượng và chuyển đổi &
         Một phần &
-        CMO \\
+        CMO (quyết định); Digital Marketing Manager (hỗ trợ phân tích) \\
 
         \hline
     \end{tabularx}
 \end{table}
 
 
-Ánh xạ này cho thấy loại hỗ trợ mà mỗi tầng cung cấp cho người ra quyết định. Các chỉ số được tính từ cùng một định nghĩa giao dịch và cùng các dimension dùng chung, thay vì từ các bảng tùy ý không đồng bộ. Mức độ tin cậy của kết quả lượng hóa được trình bày trong phần Evaluation: quá trình thử hiện tại sử dụng một mini-batch Sandbox, không phải đánh giá hiệu năng đã hoàn tất trên cả ba tháng dữ liệu.
+Người dùng chính trong bảng trên là stakeholder của quyết định, không đồng nhất với danh sách trang trong menu điều hướng. CMO có thể xem Phân khúc khách hàng qua chế độ ``Tất cả''; Digital Marketing Manager hỗ trợ phân tích cho vấn đề dự báo và phân bổ ngân sách, còn quyết định cuối cùng thuộc CMO.
+
+Ánh xạ này cho thấy loại hỗ trợ mà mỗi tầng cung cấp cho người ra quyết định. Các chỉ số được tính từ cùng một định nghĩa giao dịch và cùng các dimension dùng chung, thay vì từ các bảng tùy ý không đồng bộ. Kết quả lượng hóa được trình bày trong phần Đánh giá: hệ thống đã phát lại đủ 92 ngày; fixture, batch một ngày và toàn kỳ được dùng cho những mục đích kiểm thử khác nhau, không phải mọi chỉ số hiệu năng đều được đo trên toàn kỳ.
 
 \newpage
 \subsection{Phạm vi, giả định và giới hạn}
 
 \subsection*{Phạm vi.}
-Hệ thống phát lại một khoảng dữ liệu lịch sử có kiểm soát để thử nghiệm luồng tương tự tiếp nhận trực tuyến. Publisher sắp xếp các sự kiện theo thời gian trước khi đưa qua emulator, DirectRunner làm sạch và ghi JSONL, rồi Sandbox lưu raw và dbt tổng hợp. Khối lượng đánh giá mô phỏng được giới hạn để không vượt quota. Các hướng mở rộng lên hạ tầng quản lý hoặc nguồn dữ liệu trả phí được tách riêng trong phần kết luận, không nằm trong luồng mặc định không bật billing.\\
+Hệ thống phát lại một khoảng dữ liệu lịch sử có kiểm soát để thử nghiệm luồng tương tự tiếp nhận trực tuyến. Publisher sắp xếp các sự kiện theo thời gian trước khi đưa qua emulator, DirectRunner làm sạch và ghi JSONL, rồi Sandbox lưu raw và dbt tổng hợp. Khối lượng của từng batch được giới hạn để không vượt quota; toàn kỳ gồm 92 batch ngày độc lập. Các hướng mở rộng lên hạ tầng quản lý hoặc nguồn dữ liệu trả phí được tách riêng trong phần kết luận, không nằm trong luồng mặc định không bật billing.\\
 
 \subsection*{Giả định.}
 \begin{itemize}

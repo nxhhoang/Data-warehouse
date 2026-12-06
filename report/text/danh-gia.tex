@@ -170,7 +170,7 @@ Doanh thu đơn (USD) & -- & 308.830 & 308.830 & 308.830 & 308.830 \\
 Doanh thu item (USD) & -- & -- & 308.751 & 308.751 & -- \\
 \end{xltabular}
 
-Toàn bộ 13 khóa chính trên bốn bảng fact và tám bảng dimension đều bảo đảm tính duy nhất và không chứa giá trị NULL. Khi kiểm tra 24 quan hệ khóa ngoại giữa fact và dimension thông qua phép nối trực tiếp, hệ thống không ghi nhận bất kỳ bản ghi mồ côi nào. Trường hợp duy nhất ánh xạ về giá trị mặc định là cột \texttt{fct\_item\_events.product\_key} với 4.806/3.823.016 dòng (0,126\%) được gán về sản phẩm Unknown do dữ liệu nguồn thiếu mã \texttt{item\_id} hợp lệ.\medskip
+Có 12 khóa chính logic trên bốn bảng fact và tám bảng dimension, cùng một khóa nghiệp vụ bổ sung là \texttt{user\_pseudo\_id} của \texttt{dim\_user}; tổng cộng 13 phép kiểm tra đều cho kết quả duy nhất và không NULL. Khi kiểm tra 24 quan hệ khóa ngoại giữa fact và dimension thông qua phép nối trực tiếp, hệ thống không ghi nhận bất kỳ bản ghi mồ côi nào. Trường hợp duy nhất ánh xạ về giá trị mặc định là cột \texttt{fct\_item\_events.product\_key} với 4.806/3.823.016 dòng (0,126\%) được gán về sản phẩm Unknown do dữ liệu nguồn thiếu mã \texttt{item\_id} hợp lệ.\medskip
 
 Bên cạnh đó, cả năm kịch bản kiểm thử của dbt đều vượt qua trên kho dữ liệu, bao gồm: kiểm tra toàn bộ khóa ngoại trên bốn bảng fact không chứa giá trị NULL; đối soát tổng số đơn hàng và doanh thu giữa \texttt{fct\_sessions} với \texttt{stg\_valid\_orders}; đối chiếu số lượng và doanh thu cấp mặt hàng của từng đơn giữa \texttt{stg\_ga4\_items} với \texttt{fct\_purchase\_items}; kịch bản tiếp theo kiểm chứng sự tương đồng toàn bộ số đo giữa \texttt{fct\_product\_channel\_daily} và \texttt{fct\_product\_performance}; cuối cùng là đối soát tổng số phiên, số đơn và doanh thu từ mart \texttt{fct\_daily\_ecommerce} với truy vấn trực tiếp trên dữ liệu thô (raw) với sai số không vượt quá 0,01~USD. Thời gian thực thi thực tế do dbt ghi nhận là 13,05 giây, trong khi tổng thời gian bao bọc (wall-clock) là 24,92 giây do bao gồm chi phí khởi tạo kết nối và điều phối tiến trình bên ngoài dbt.
 
@@ -200,8 +200,9 @@ Quốc gia Unknown & 2.882 & 0,80\% \\
 Thành phố Unknown & 149.532 & 41,52\% \\
 Thiết bị Unknown & 0 & 0\% \\
 Trang vào Unknown & 0 & 0\% \\
-Item event có sản phẩm Unknown & 4.806 & 0,126\% \\
 \end{xltabular}
+
+Ngoài các thống kê theo phiên, có 4.806/3.823.016 dòng item event (0,126\%) được gán \texttt{product\_key = -1} do dữ liệu nguồn thiếu mã sản phẩm hợp lệ.
 
 Ngoại lai được xác định bằng ngưỡng IQR 1,5 và $|z|>3$. Chính sách hiện tại giữ nguyên ngoại lai vì chúng là giao dịch hoặc phiên hợp lệ; chỉ giá trị doanh thu không dương và purchase thiếu mã giao dịch bị loại.
 
@@ -282,7 +283,7 @@ Riêng bước Beam DirectRunner được đo trên bốn mức khối lượng.
 113.482 & 40,58 & 2.796,5 & 2.414,9 & PASS \\
 \end{xltabular}
 
-Tập 113.482 event là bản sao của ngày 18/12/2020 với \texttt{user\_pseudo\_id} khác nhau ở bản thứ hai, dùng để kiểm tra mức tăng khối lượng chứ không phải dữ liệu hai ngày độc lập. Hồi quy cho bước Beam riêng là 0,336 giây / 1.000 event, hệ số chặn 2,1 giây, $R^2=0{,}90$. Bộ nhớ tăng khoảng 16 MiB cho mỗi 1.000 event, nên một batch một triệu event sẽ cần khoảng 16 GiB RAM, vượt máy hiện tại. Đây là lý do replay chạy theo từng ngày.\medskip
+Tập 113.482 event là bản sao của ngày 18/12/2020 với \texttt{user\_pseudo\_id} khác nhau ở bản thứ hai, dùng để kiểm tra mức tăng khối lượng chứ không phải dữ liệu hai ngày độc lập. Hồi quy cho bước Beam riêng là 0,336 giây / 1.000 event, hệ số chặn 2,1 giây, $R^2=0{,}9987$. Bộ nhớ tăng khoảng 16 MiB cho mỗi 1.000 event, nên một batch một triệu event sẽ cần khoảng 16 GiB RAM, vượt máy hiện tại. Đây là lý do replay chạy theo từng ngày.\medskip
 
 Bước load BigQuery cho 56.741 dòng (32,7 MiB) mất 35,57 giây kể cả tạo dataset tạm, tương đương 1.595 dòng/giây. Dataset tạm được xóa sau khi đo. \medskip
 
@@ -320,7 +321,7 @@ Ba sự cố vận hành được ghi nhận:
 \item Ngày 25/11/2020: lần chạy đầu lỗi \texttt{503 failed to connect} sau 1.161 giây; sau khi áp cùng cách xử lý, ngày chạy lại thành công trong 171 giây.
 \end{enumerate}
 
-Các cơ chế retry trong code không tự phục hồi được lỗi hạ tầng nói trên. Tuy nhiên, cổng đối soát chặn nạp nên ngày lỗi không tạo bảng raw dở dang. Sau khi bổ sung cleanup, 69 ngày còn lại của lần chạy thứ hai đều thành công ngay lần đầu.
+Các cơ chế retry trong code không tự phục hồi được lỗi hạ tầng nói trên. Tuy nhiên, cổng đối soát chặn nạp nên ngày lỗi không tạo bảng raw dở dang. Sau khi bổ sung cleanup, ngày 24/11 và 25/11 chạy lại thành công; 67 ngày tiếp theo từ 26/11/2020 đến 31/01/2021 đều thành công ngay attempt 1. Như vậy, toàn bộ 69 ngày từ 24/11/2020 đến 31/01/2021 đã hoàn tất.
 
 \subsection{Hiệu năng truy vấn và khả năng mở rộng}
 
