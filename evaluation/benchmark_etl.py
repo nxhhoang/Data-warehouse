@@ -215,8 +215,13 @@ def part_b(sizes=(1_000, 10_000, 56_741, 113_482)):
     ev = np.array([r["events"] for r in rows], float)
     sec = np.array([r["seconds"] for r in rows], float)
     slope, intercept = np.polyfit(ev, sec, 1)
+    predicted = slope * ev + intercept
+    ss_res = float(np.sum((sec - predicted) ** 2))
+    ss_tot = float(np.sum((sec - sec.mean()) ** 2))
+    r2 = 1 - ss_res / ss_tot if ss_tot else 1.0
     return {"rows": rows, "fit_seconds_per_1k_events": round(slope * 1000, 3),
             "fit_fixed_overhead_s": round(intercept, 1),
+            "fit_r2": round(r2, 4),
             "estimate_1M_events_s": round(slope * 1e6 + intercept),
             "status": c.status(all(r["accounting"] == "PASS" for r in rows))}
 

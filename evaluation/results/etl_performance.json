@@ -108,6 +108,7 @@
     ],
     "fit_seconds_per_1k_events": 0.336,
     "fit_fixed_overhead_s": 2.1,
+    "fit_r2": 0.9987,
     "estimate_1M_events_s": 338,
     "status": "PASS"
   },

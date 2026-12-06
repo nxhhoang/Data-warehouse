@@ -308,7 +308,8 @@ def part_d():
     item, _ = c.query(f"SELECT COUNT(*) AS n, COUNTIF(product_key = -1) AS unk "
                       f"FROM `{P}.core.fct_item_events`", purpose="eval_cleaning_unknown_items")
     rows.append({"attribute": "item_events with unknown product (key -1)",
-                 "sessions": int(item.unk[0]), "pct": round(100 * int(item.unk[0]) / int(item.n[0]), 3)})
+                 "item_events": int(item.unk[0]),
+                 "pct": round(100 * int(item.unk[0]) / int(item.n[0]), 3)})
     return {"sessions": n, "rows": rows, "status": "INFO"}
 
 

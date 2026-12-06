@@ -344,7 +344,7 @@
       },
       {
         "attribute": "item_events with unknown product (key -1)",
-        "sessions": 4806,
+        "item_events": 4806,
         "pct": 0.126
       }
     ],
