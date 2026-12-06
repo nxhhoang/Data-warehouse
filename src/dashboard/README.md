@@ -84,7 +84,8 @@ is restored with the same value across Streamlit reruns, including a temporary
 | `mock.py` | Deterministic mock data with the same schema (92 days, 18 days without `add_to_cart`) |
 | `kpi.py` | Pure-pandas KPI formulas, mirroring `src/kpi/kpi_dictionary.yaml` |
 | `filters.py` | Feature 2: filter state, `apply_filters`, sidebar widgets |
-| `formatting.py` | Vietnamese number format, chart palette and styling |
+| `formatting.py` | Vietnamese number format, chart palette (light/dark slots, fixed colour per channel) and styling |
+| `../../.streamlit/config.toml` | Theme: Inter font, light and dark colours, chart palette. Read from the working directory, so run the app from the repository root |
 | `context.py` | `PageContext` handed to every page |
 | `analysis/` | Pure-pandas logic per feature (`compare.py`, `channel_quality.py`, `funnel.py`, `drilldown.py`, `segments.py`, `alerts.py`, `scenario.py`, `trace.py`), unit tested |
 | `views/overview.py` | Feature 1: executive overview |
@@ -120,8 +121,9 @@ is restored with the same value across Streamlit reruns, including a temporary
 - Two data gaps make orders and revenue fall for data reasons: 01–10/11/2020 (every
   purchase has transaction_id `(not set)`) and 26–31/01/2021 (232 of 282 purchases lack a
   transaction_id and the source revenue nearly stops). 883 purchases with `(not set)` (USD
-  31,817) are excluded over the 92 days. `kpi.data_gap_note` returns the caption pages show
-  when a range touches a gap.
+  31,817) are excluded over the 92 days. `kpi.data_gap_note` returns the full note, shown on the trace page;
+  other pages show the short orange badge of `views/common.data_gap_badge` (details in its
+  tooltip) when a range touches a gap.
 - In the obfuscated data the items viewed/added to cart and the items purchased are almost
   disjoint catalogues (4 of 427 viewed item_ids were sold), so the funnel has no
   per-product view → purchase rate.

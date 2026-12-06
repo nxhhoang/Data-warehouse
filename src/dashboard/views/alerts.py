@@ -7,6 +7,7 @@ from src.dashboard import kpi
 from src.dashboard.analysis import alerts as al
 from src.dashboard.analysis.funnel import tracked_days_only
 from src.dashboard.context import PageContext
+from src.dashboard.views.common import data_gap_badge
 from src.dashboard.filters import apply_filters
 from src.dashboard.formatting import fmt_value
 
@@ -47,7 +48,6 @@ def render(ctx: PageContext) -> None:
         with c3:
             spike = _pct_slider("Lưu lượng tăng đột biến từ", 0.5, "al_spike",
                                 "Số phiên tăng ít nhất mức này mà tỷ lệ chuyển đổi không tăng.")
-        st.caption("Mức Nghiêm trọng khi thay đổi vượt gấp đôi ngưỡng.")
 
     by = GROUPINGS[group_label]
     previous_w, current_w = al.windows(f.end, WINDOWS[window_label])
@@ -56,11 +56,9 @@ def render(ctx: PageContext) -> None:
                    "hoặc cửa sổ ngắn hơn.")
         return
     st.caption(f"Kỳ hiện tại {current_w[0]:%d/%m/%Y} – {current_w[1]:%d/%m/%Y} so với "
-               f"{previous_w[0]:%d/%m/%Y} – {previous_w[1]:%d/%m/%Y} (kết thúc theo ngày cuối của "
-               "bộ lọc). Bộ lọc kênh, thiết bị, quốc gia, loại người dùng vẫn áp dụng.")
-    for note in {kpi.data_gap_note(*previous_w), kpi.data_gap_note(*current_w)} - {None}:
-        st.warning(note + " Cảnh báo về doanh thu và chuyển đổi trong kỳ này không đáng tin.",
-                   icon=":material/info:")
+               f"{previous_w[0]:%d/%m/%Y} – {previous_w[1]:%d/%m/%Y}")
+    data_gap_badge(previous_w, current_w,
+                   extra="Cảnh báo về doanh thu và chuyển đổi trong kỳ này không đáng tin.")
 
     previous = apply_filters(sessions, f.with_dates(*previous_w))
     current = apply_filters(sessions, f.with_dates(*current_w))
@@ -69,7 +67,8 @@ def render(ctx: PageContext) -> None:
 
     groups = set(previous[by]) & set(current[by])
     m1, m2, m3 = st.columns(3)
-    m1.metric("Cảnh báo nghiêm trọng", int((table["severity"] == al.SERIOUS).sum()), border=True)
+    m1.metric("Cảnh báo nghiêm trọng", int((table["severity"] == al.SERIOUS).sum()), border=True,
+              help="Thay đổi vượt gấp đôi ngưỡng.")
     m2.metric("Cảnh báo", int((table["severity"] == al.WARNING).sum()), border=True)
     m3.metric(f"{group_label} được theo dõi", len(groups), border=True)
 

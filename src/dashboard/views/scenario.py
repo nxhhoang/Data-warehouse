@@ -8,8 +8,9 @@ import streamlit as st
 from src.dashboard import kpi
 from src.dashboard.analysis import scenario as sc
 from src.dashboard.context import PageContext
-from src.dashboard.formatting import (NEUTRAL, SERIES, fmt_delta, fmt_signed_usd, fmt_value,
-                                      style_figure)
+from src.dashboard.views.common import data_gap_badge
+from src.dashboard.formatting import (NEUTRAL, fmt_delta, fmt_signed_usd, fmt_value,
+                                      series, style_figure)
 
 BY = "channel_group"
 TRAFFIC_COL = "Thay đổi lưu lượng (%)"
@@ -50,10 +51,11 @@ def _waterfall(result: pd.DataFrame, totals: dict) -> go.Figure:
     text = [fmt_value(totals["revenue"], "USD"),
             *[fmt_signed_usd(v) for v in moved["delta_revenue"]],
             fmt_value(totals["revenue_new"], "USD")]
+    slots = series()
     fig = go.Figure(go.Waterfall(
         x=labels, y=values, measure=measures, text=text, textposition="outside",
         cliponaxis=False, connector=dict(line=dict(color=NEUTRAL, width=1)),
-        increasing=dict(marker=dict(color=SERIES[0])), decreasing=dict(marker=dict(color=SERIES[1])),
+        increasing=dict(marker=dict(color=slots[0])), decreasing=dict(marker=dict(color=slots[1])),
         totals=dict(marker=dict(color=NEUTRAL)), hovertemplate="%{x}: %{text}<extra></extra>"))
     running = totals["revenue"] + moved["delta_revenue"].cumsum()  # bar tops along the way
     top = max([totals["revenue"], totals["revenue_new"], *running]) or 1
@@ -69,17 +71,12 @@ def render(ctx: PageContext) -> None:
     if df.empty:
         st.warning("Không có phiên nào khớp bộ lọc hiện tại.")
         return
-    st.caption(
-        f"Hiện trạng = hiệu suất từng kênh trong khoảng {ctx.filters.start:%d/%m/%Y} – "
-        f"{ctx.filters.end:%d/%m/%Y} theo bộ lọc. Giả định: số đơn trên mỗi phiên mua và giá trị đơn "
-        "trung bình (AOV) không đổi; tỷ lệ chuyển đổi tối đa 100%. Dữ liệu không có chi phí quảng "
-        "cáo nên mô hình không ước tính được chi phí để đạt lưu lượng mới.")
-    note = kpi.data_gap_note(ctx.filters.start, ctx.filters.end)
-    if note:
-        st.caption(note)
+    data_gap_badge((ctx.filters.start, ctx.filters.end))
 
     base = sc.baseline(df, BY)
-    st.markdown("**Giả định theo kênh** — nhập % thay đổi vào hai cột cuối")
+    st.markdown("**Giả định theo kênh** — nhập % thay đổi vào hai cột cuối",
+                help=f"Hiện trạng: {ctx.filters.start:%d/%m/%Y} – {ctx.filters.end:%d/%m/%Y} theo "
+                     "bộ lọc. Số đơn mỗi phiên mua và AOV giữ nguyên; tỷ lệ chuyển đổi tối đa 100%.")
     traffic, cr = _editor(base)
     result = sc.simulate(base, BY, traffic, cr)
     totals = sc.totals(result)

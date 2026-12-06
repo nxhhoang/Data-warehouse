@@ -2,25 +2,62 @@
 
 import math
 
-# Categorical slots, fixed order (dataviz reference palette, light mode).
-# Colour follows the entity, never its rank: a channel keeps its colour
-# whatever the filter. 'Unknown' is neutral grey; channels without a slot
-# are folded into "Khác" by pages that colour by channel.
-SERIES = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100",
-          "#e87ba4", "#008300", "#6250d6", "#e34948"]
+# Categorical slots in a fixed order: the dataviz reference palette, which
+# passes the colour-blind and contrast checks in both modes. Dark is its own
+# set of steps, not an automatic flip. Keep in sync with chartCategoricalColors
+# in .streamlit/config.toml.
+#
+# A single-series chart sets no colour at all: Streamlit's Plotly theme gives
+# it slot 1 of the active mode. Only charts with several series read these.
+SERIES_LIGHT = ("#257de0", "#f47230", "#00b894", "#f2a600",
+                "#ee7fac", "#008a17", "#6a4ce2", "#ec4647")
+SERIES_DARK = ("#338ced", "#e76624", "#00a888", "#d28e05",
+               "#e24d8b", "#0aac23", "#9887ef", "#eb6263")
+# Mid grey readable on both surfaces (3.5:1 on white, 5.0:1 on #191919)
 NEUTRAL = "#8a8986"
-CHANNEL_COLORS = {
-    "Direct": SERIES[0],
-    "Organic Search": SERIES[1],
-    "Referral": SERIES[2],
-    "Paid Search": SERIES[3],
-    "Display": SERIES[4],
-    "Email": SERIES[5],
-    "Organic Social": SERIES[6],
-    "Paid Social": SERIES[7],
-    "Unknown": NEUTRAL,
+SURFACES = {"light": "#ffffff", "dark": "#191919"}
+
+# Colour follows the entity, never its rank: a channel keeps its slot whatever
+# the filter. The three largest channels take slots 1-3, the only slots that
+# stay distinguishable in a scatter where every pair can sit side by side.
+# Eight slots for nine named channels: Organic Social (absent from the
+# warehouse data) shares the neutral grey with Unknown.
+CHANNEL_SLOTS = {
+    "Organic Search": 0,
+    "Referral": 1,
+    "Direct": 2,
+    "Paid Search": 3,
+    "Email": 4,
+    "Affiliate": 5,
+    "Display": 6,
+    "Paid Social": 7,
 }
-PRIMARY = SERIES[0]
+
+
+def theme_mode() -> str:
+    """'dark' or 'light': the theme the viewer's browser is showing."""
+    try:
+        import streamlit as st
+
+        return "dark" if st.context.theme.type == "dark" else "light"
+    except Exception:  # bare mode (tests, scripts): no browser theme
+        return "light"
+
+
+def series() -> tuple[str, ...]:
+    """Categorical slots for the active theme."""
+    return SERIES_DARK if theme_mode() == "dark" else SERIES_LIGHT
+
+
+def surface() -> str:
+    """Chart surface of the active theme (used for the ring around marks)."""
+    return SURFACES[theme_mode()]
+
+
+def channel_colors(channels) -> dict:
+    """channel -> colour for the active theme; channels without a slot get NEUTRAL."""
+    slots = series()
+    return {c: slots[CHANNEL_SLOTS[c]] if c in CHANNEL_SLOTS else NEUTRAL for c in channels}
 
 
 def _vn(number: float, decimals: int) -> str:

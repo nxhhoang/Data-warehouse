@@ -6,8 +6,9 @@ import streamlit as st
 
 from src.dashboard import kpi
 from src.dashboard.context import PageContext
+from src.dashboard.views.common import data_gap_badge
 from src.dashboard.filters import apply_filters
-from src.dashboard.formatting import (PRIMARY, fmt_delta, fmt_value, kpi_display_table,
+from src.dashboard.formatting import (fmt_delta, fmt_value, kpi_display_table,
                                       style_figure)
 
 HEADLINE_KPIS = ("sessions", "users", "conversion_rate", "orders", "revenue_usd", "aov_usd")
@@ -43,8 +44,7 @@ def _render_headline(ctx: PageContext, current: dict) -> None:
     if has_previous:
         st.caption(f"So với kỳ trước: {prev_start:%d/%m/%Y} – {prev_end:%d/%m/%Y}")
     else:
-        st.caption("Không có kỳ trước cùng độ dài trong dữ liệu (bắt đầu 01/11/2020), "
-                   "nên không hiển thị mức thay đổi.")
+        st.caption("Không có kỳ trước để so sánh.")
 
 
 def _render_trend(df) -> None:
@@ -57,26 +57,22 @@ def _render_trend(df) -> None:
 
     series = kpi.time_series(df, kpi_id, grain)
     fig = px.line(series, x="period", y="value", markers=grain != "Ngày")
-    fig.update_traces(line=dict(color=PRIMARY, width=2), connectgaps=False,
+    fig.update_traces(line=dict(width=2), connectgaps=False,
                       hovertemplate="%{y}<extra></extra>", name=_label(kpi_id))
     fig.update_xaxes(tickformat="%d/%m/%Y" if grain == "Tháng" else "%d/%m",
                      hoverformat="%d/%m/%Y")
     if _unit(kpi_id) == "%":
         fig.update_yaxes(tickformat=".1%")
     st.plotly_chart(style_figure(fig), width="stretch")
-    note = kpi.data_gap_note(df["session_date"].min(), df["session_date"].max())
-    if note and kpi_id in kpi.ORDER_KPIS:
-        st.caption(note)
-    if kpi_id in kpi.CART_DEPENDENT:
-        st.caption("add_to_cart không được ghi nhận trong 18/92 ngày; các ngày đó để trống, "
-                   "không nội suy.")
+    if kpi_id in kpi.ORDER_KPIS:
+        data_gap_badge((df["session_date"].min(), df["session_date"].max()))
 
 
 def _render_channels(df) -> None:
     table = kpi.breakdown(df, "channel_group")
     bars = table.sort_values("revenue_usd")
     fig = px.bar(bars, x="revenue_usd", y="channel_group", orientation="h")
-    fig.update_traces(marker_color=PRIMARY, hovertemplate="%{y}: $%{x:,.2f}<extra></extra>")
+    fig.update_traces(hovertemplate="%{y}: $%{x:,.2f}<extra></extra>")
     st.markdown(f"**{_label('revenue_usd')} theo kênh**")
     st.plotly_chart(style_figure(fig, height=40 + 32 * len(bars)), width="stretch")
 

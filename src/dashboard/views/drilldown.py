@@ -7,7 +7,8 @@ import streamlit as st
 from src.dashboard import kpi
 from src.dashboard.analysis import drilldown as dd
 from src.dashboard.context import PageContext
-from src.dashboard.formatting import PRIMARY, fmt_value, kpi_display_table, style_figure
+from src.dashboard.views.common import data_gap_badge
+from src.dashboard.formatting import fmt_value, kpi_display_table, style_figure
 
 SESSION_KPIS = ("sessions", "users", "conversion_rate", "orders", "revenue_usd",
                 "revenue_per_session_usd", "revenue_share_total")
@@ -66,15 +67,12 @@ def _chart(table, hier: dd.Hierarchy, level: dd.Level) -> None:
         fig = px.bar(data, x=metric, y="label", orientation="h", text="text")
         fig.update_xaxes(range=[0, max(data[metric].max(), 0) * 1.18 or 1])
         height = 60 + 30 * len(data)
-    fig.update_traces(marker_color=PRIMARY, textposition="outside", cliponaxis=False,
+    fig.update_traces(textposition="outside", cliponaxis=False,
                       hovertemplate="%{text}<extra></extra>")
     fig.update_layout(hovermode="closest")
     if unit(metric) == "%":
         (fig.update_yaxes if hier.chronological else fig.update_xaxes)(tickformat=".1%")
     st.plotly_chart(style_figure(fig, height=height), width="stretch")
-    if not hier.chronological and len(table) > TOP_BARS:
-        st.caption(f"Biểu đồ hiển thị {TOP_BARS}/{len(table)} {level.label.lower()} "
-                   f"có {label(metric).lower()} cao nhất; bảng bên dưới có đủ.")
 
 
 def _display_table(table, hier: dd.Hierarchy, level: dd.Level):
@@ -114,11 +112,7 @@ def render(ctx: PageContext) -> None:
 
     if hier.source == "sessions":
         node = dd.subset(df, hier, path)  # dates of the node being viewed, not of the filter
-        note = kpi.data_gap_note(node["session_date"].min(), node["session_date"].max())
-        if note:
-            st.caption(note)
-    if hier.source == "products":
-        st.caption("Bộ lọc quốc gia và loại người dùng không áp dụng cho số liệu sản phẩm.")
+        data_gap_badge((node["session_date"].min(), node["session_date"].max()))
 
     _chart(table, hier, level)
 

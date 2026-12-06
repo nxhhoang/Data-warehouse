@@ -8,7 +8,7 @@ from src.dashboard import kpi
 from src.dashboard.analysis import funnel
 from src.dashboard.config import DIMENSIONS
 from src.dashboard.context import PageContext
-from src.dashboard.formatting import PRIMARY, fmt_value, style_figure
+from src.dashboard.formatting import fmt_value, style_figure
 
 MIN_SESSIONS = 100
 TRANSITIONS = [s.label for s in funnel.STEPS if s.rate_kpi]
@@ -35,7 +35,7 @@ def _render_overall(df) -> None:
 
     fig = px.bar(table, x="sessions", y="label", orientation="h",
                  text=table["sessions"].map(lambda v: fmt_value(v, "phiên")))
-    fig.update_traces(marker_color=PRIMARY, textposition="outside", cliponaxis=False,
+    fig.update_traces(textposition="outside", cliponaxis=False,
                       hovertemplate="%{y}: %{x:,.0f} phiên<extra></extra>")
     fig.update_yaxes(autorange="reversed")
     fig.update_layout(hovermode="closest")
@@ -78,8 +78,6 @@ def _render_segments(df) -> None:
                                               tickformat="+.0%"), hovermode="closest")
     fig.update_xaxes(side="top")
     st.plotly_chart(style_figure(fig, height=80 + 42 * len(rates)), width="stretch")
-    st.caption(f"Ô cam: tỷ lệ chuyển tiếp thấp hơn trung bình; ô xanh: cao hơn. "
-               f"Chỉ hiển thị phân khúc có từ {MIN_SESSIONS} phiên xem sản phẩm (tối đa 12).")
 
     weakest = relative.idxmin(axis=1)
     gaps = [relative.loc[i, w] for i, w in weakest.items()]
@@ -98,11 +96,6 @@ def _render_segments(df) -> None:
 
 
 def _render_products(ctx: PageContext) -> None:
-    st.warning(
-        "Trong bộ dữ liệu đã làm mờ, sản phẩm ở bước xem/thêm giỏ và sản phẩm được mua gần như "
-        "là hai danh mục khác nhau (4/427 mã sản phẩm được xem từng được bán), nên không tính "
-        "tỷ lệ xem → mua theo sản phẩm. Chỉ bước checkout và mua dùng chung mã sản phẩm.",
-        icon=":material/info:")
     products = ctx.filtered_products
     if products.empty:
         st.info("Không có dữ liệu sản phẩm cho bộ lọc hiện tại.")
@@ -118,8 +111,6 @@ def _render_products(ctx: PageContext) -> None:
         "units_sold": "Số lượng bán", "item_revenue_usd": "Doanh thu",
         "units_per_checkout": "SL bán / lượt checkout",
     }), hide_index=True, width="stretch")
-    st.caption("20 nhóm có doanh thu cao nhất. Bộ lọc quốc gia và loại người dùng không áp dụng "
-               "cho số liệu sản phẩm.")
 
 
 def render(ctx: PageContext) -> None:
@@ -133,8 +124,6 @@ def render(ctx: PageContext) -> None:
     if df.empty or df["has_view_item"].sum() == 0:
         st.warning("Không có phiên xem sản phẩm nào khớp bộ lọc hiện tại.")
         return
-    st.caption("Mỗi bước đếm số phiên có sự kiện đó, không yêu cầu đúng thứ tự: dữ liệu chỉ có "
-               "cờ theo phiên, và một số phiên mua hàng không ghi nhận add_to_cart.")
 
     overall, segments, products = st.tabs(["Phễu tổng", "Theo phân khúc", "Theo nhóm sản phẩm"])
     with overall:

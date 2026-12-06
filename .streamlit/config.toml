@@ -1,0 +1,60 @@
+# Dashboard theme (src/dashboard). Streamlit reads this file from the working
+# directory, so run the app from the repository root.
+#
+# Colours follow the dataviz reference palette: categorical slots in a fixed,
+# validated order (light and dark are separate steps, not an automatic flip).
+# Keep chartCategoricalColors in sync with SERIES_LIGHT / SERIES_DARK in
+# src/dashboard/formatting.py.
+
+[theme]
+font = "'Inter':https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+headingFont = "'Inter':https://fonts.googleapis.com/css2?family=Inter:wght@600;700&display=swap"
+baseFontSize = 15
+baseRadius = "10px"
+buttonRadius = "8px"
+showWidgetBorder = true
+showSidebarBorder = true
+linkUnderline = false
+headingFontSizes = ["2rem", "1.375rem", "1.125rem", "1rem", "0.875rem", "0.75rem"]
+headingFontWeights = [700, 600, 600, 600, 600, 600]
+metricValueFontSize = "1.875rem"
+metricValueFontWeight = 600
+paddingTop = "2.5rem"
+
+[theme.light]
+primaryColor = "#257de0"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f4f5f7"
+textColor = "#191919"
+linkColor = "#1b64be"
+borderColor = "#e3e5e8"
+dataframeBorderColor = "#e7e7e7"
+dataframeHeaderBackgroundColor = "#f4f5f7"
+grayColor = "#666666"
+greenTextColor = "#006c10"
+redTextColor = "#b42b2c"
+chartCategoricalColors = ["#257de0", "#f47230", "#00b894", "#f2a600",
+                          "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
+
+[theme.dark]
+primaryColor = "#338ced"
+backgroundColor = "#191919"
+secondaryBackgroundColor = "#242424"
+textColor = "#efefef"
+linkColor = "#6aabf1"
+borderColor = "#303030"
+dataframeBorderColor = "#303030"
+dataframeHeaderBackgroundColor = "#242424"
+grayColor = "#9c9c9c"
+greenTextColor = "#53c556"
+redTextColor = "#f87171"
+chartCategoricalColors = ["#338ced", "#e76624", "#00a888", "#d28e05",
+                          "#e24d8b", "#0aac23", "#9887ef", "#eb6263"]
+
+[theme.light.sidebar]
+backgroundColor = "#f9f9f9"
+secondaryBackgroundColor = "#eef0f2"
+
+[theme.dark.sidebar]
+backgroundColor = "#111111"
+secondaryBackgroundColor = "#242424"

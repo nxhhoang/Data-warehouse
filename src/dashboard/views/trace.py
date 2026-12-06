@@ -107,9 +107,7 @@ def render(ctx: PageContext) -> None:
 
     st.subheader("Bản ghi nguồn")
     records = trace.source_records(df, kpi_id)
-    st.caption(f"{fmt_value(len(records), 'phiên')} phiên tạo nên con số này; bảng hiển thị "
-               f"{min(SHOWN_RECORDS, len(records))} phiên có doanh thu cao nhất. Cờ 1/0 cho biết "
-               "phiên có được tính vào tử số/mẫu số hay không.")
+    st.caption(f"{fmt_value(len(records), 'phiên')} phiên tạo nên con số này.")
     shown = records.head(SHOWN_RECORDS).assign(
         session_date=lambda d: d["session_date"].dt.strftime("%d/%m/%Y"))
     st.dataframe(shown, hide_index=True, width="stretch")
