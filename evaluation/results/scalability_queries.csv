@@ -1,0 +1,45 @@
+window,query,layer,dry_run_mib,bytes_processed_mib,latency_s_median,server_ms_median,within_128MiB
+1 day,Q1 Daily overview,Raw,14.46,14.46,2.194,688,True
+1 day,Q1 Daily overview,Core,8.24,8.24,1.549,182,True
+1 day,Q1 Daily overview,Mart,1.95,1.95,1.837,546,True
+1 day,Q1 Daily overview,KPI view,11.2,11.2,1.781,214,True
+1 day,Q2 Channel comparison,Core,13.74,13.74,1.571,166,True
+1 day,Q2 Channel comparison,Mart,2.93,2.93,1.587,260,True
+1 day,Q2 Channel comparison,KPI view,11.69,11.69,1.908,256,True
+1 day,Q3 Funnel by device,Raw,13.52,13.52,2.227,537,True
+1 day,Q3 Funnel by device,Core,21.99,21.99,1.39,198,True
+1 day,Q3 Funnel by device,Mart,3.91,3.91,1.468,229,True
+1 day,Q3 Funnel by device,KPI view,4.4,4.4,1.472,191,True
+7 days,Q1 Daily overview,Raw,108.63,108.63,3.055,1108,True
+7 days,Q1 Daily overview,Core,8.24,8.24,1.642,184,True
+7 days,Q1 Daily overview,Mart,1.95,1.95,1.546,266,True
+7 days,Q1 Daily overview,KPI view,11.2,11.2,1.721,198,True
+7 days,Q2 Channel comparison,Core,13.74,13.74,1.421,172,True
+7 days,Q2 Channel comparison,Mart,2.93,2.93,1.673,314,True
+7 days,Q2 Channel comparison,KPI view,11.69,11.69,1.523,228,True
+7 days,Q3 Funnel by device,Raw,101.49,101.49,2.399,880,True
+7 days,Q3 Funnel by device,Core,21.99,21.99,1.575,250,True
+7 days,Q3 Funnel by device,Mart,3.91,3.91,1.533,162,True
+7 days,Q3 Funnel by device,KPI view,4.4,4.4,1.796,216,True
+31 days,Q1 Daily overview,Raw,403.37,403.37,3.067,1617,False
+31 days,Q1 Daily overview,Core,8.24,8.24,1.651,208,True
+31 days,Q1 Daily overview,Mart,1.95,1.95,1.485,223,True
+31 days,Q1 Daily overview,KPI view,11.2,11.2,2.251,354,True
+31 days,Q2 Channel comparison,Core,13.74,13.74,1.595,168,True
+31 days,Q2 Channel comparison,Mart,2.93,2.93,1.466,196,True
+31 days,Q2 Channel comparison,KPI view,11.69,11.69,1.809,240,True
+31 days,Q3 Funnel by device,Raw,376.59,376.59,2.789,1308,False
+31 days,Q3 Funnel by device,Core,21.99,21.99,1.624,230,True
+31 days,Q3 Funnel by device,Mart,3.91,3.91,1.448,192,True
+31 days,Q3 Funnel by device,KPI view,4.4,4.4,1.602,226,True
+92 days,Q1 Daily overview,Raw,1055.41,1055.41,5.08,3578,False
+92 days,Q1 Daily overview,Core,8.24,8.24,1.78,336,True
+92 days,Q1 Daily overview,Mart,1.95,1.95,1.439,192,True
+92 days,Q1 Daily overview,KPI view,11.2,11.2,2.111,429,True
+92 days,Q2 Channel comparison,Core,13.74,13.74,1.519,167,True
+92 days,Q2 Channel comparison,Mart,2.93,2.93,1.409,191,True
+92 days,Q2 Channel comparison,KPI view,11.69,11.69,1.699,234,True
+92 days,Q3 Funnel by device,Raw,984.07,984.07,4.747,2817,False
+92 days,Q3 Funnel by device,Core,21.99,21.99,1.434,197,True
+92 days,Q3 Funnel by device,Mart,3.91,3.91,1.38,184,True
+92 days,Q3 Funnel by device,KPI view,4.4,4.4,1.667,180,True

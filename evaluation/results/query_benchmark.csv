@@ -1,0 +1,18 @@
+window,query,olap_op,layer,dry_run_mib,within_project_guard_128MiB,latency_s_median,latency_s_runs,server_ms_median,dry_run_guard_s_median,bytes_processed_mib,bytes_billed_mib,slot_ms,result_rows,under_3s
+92 days,Q1 Daily overview,Roll-up (event -> session -> day),Raw,1055.41,False,4.921,"[7.239, 4.921, 4.855]",3431,2.892,1055.41,1056.0,30294,92,False
+92 days,Q1 Daily overview,Roll-up (event -> session -> day),Core,8.24,True,1.782,"[1.804, 1.597, 1.782]",220,0.51,8.24,20.0,31,92,True
+92 days,Q1 Daily overview,Roll-up (event -> session -> day),Mart,1.95,True,1.409,"[1.409, 1.437, 1.386]",163,0.496,1.95,20.0,18,92,True
+92 days,Q1 Daily overview,Roll-up (event -> session -> day),KPI view,11.2,True,1.727,"[1.526, 1.728, 1.727]",241,0.591,11.2,50.0,122,92,True
+92 days,Q2 Channel comparison,Slice by channel + derived KPIs,Core,13.74,True,1.7,"[1.744, 1.7, 1.393]",315,0.521,13.74,30.0,44,7,True
+92 days,Q2 Channel comparison,Slice by channel + derived KPIs,Mart,2.93,True,1.627,"[1.242, 1.636, 1.627]",255,0.815,2.93,30.0,30,7,True
+92 days,Q2 Channel comparison,Slice by channel + derived KPIs,KPI view,11.69,True,2.067,"[2.067, 1.599, 2.094]",246,0.681,11.69,50.0,94,7,True
+92 days,Q3 Funnel by device,"Dice by device, 6 funnel steps",Raw,984.07,False,5.372,"[4.713, 5.763, 5.372]",3518,3.379,984.07,985.0,12641,3,False
+92 days,Q3 Funnel by device,"Dice by device, 6 funnel steps",Core,21.99,True,1.882,"[1.759, 1.882, 1.9]",258,0.534,21.99,30.0,83,3,True
+92 days,Q3 Funnel by device,"Dice by device, 6 funnel steps",Mart,3.91,True,1.503,"[1.549, 1.503, 1.503]",246,0.477,3.91,30.0,28,3,True
+92 days,Q3 Funnel by device,"Dice by device, 6 funnel steps",KPI view,4.4,True,1.763,"[2.083, 1.763, 1.474]",265,0.767,4.4,40.0,33,3,True
+92 days,Q4 Top products,Drill-down category -> product,Raw,385.95,False,4.971,"[5.765, 4.971, 4.584]",3461,3.32,385.95,386.0,7522,20,False
+92 days,Q4 Top products,Drill-down category -> product,Core,0.48,True,1.491,"[1.491, 1.767, 1.346]",250,0.521,0.48,30.0,20,20,True
+92 days,Q4 Top products,Drill-down category -> product,Mart,1.6,True,1.669,"[1.42, 1.739, 1.669]",177,0.465,1.6,30.0,27,20,True
+92 days,Q5 Month x channel ROLLUP,ROLLUP with subtotals,Core,8.25,True,1.406,"[1.378, 1.441, 1.406]",213,0.491,8.25,30.0,56,25,True
+92 days,Q5 Month x channel ROLLUP,ROLLUP with subtotals,Mart,1.96,True,1.569,"[2.096, 1.414, 1.569]",192,0.462,1.96,30.0,24,25,True
+92 days,Q6 Country x device CR,Slice & dice on two dimensions,Core,11.02,True,1.521,"[1.525, 1.337, 1.521]",323,0.5,11.02,40.0,59,20,True

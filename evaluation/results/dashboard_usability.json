@@ -1,0 +1,306 @@
+{
+  "environment": {
+    "recorded_at": "2026-12-03T23:10:06+07:00",
+    "os": "Darwin 25.6.0 (arm64)",
+    "python": "3.12.13",
+    "cpu_count": 8,
+    "cpu": "Apple M1",
+    "ram_gib": 16.0,
+    "apache_beam": "2.78.0",
+    "google.cloud.bigquery": "3.47.0",
+    "pandas": "3.1.2",
+    "streamlit": "1.68.0"
+  },
+  "U0_existing_tests": {
+    "tests": 112,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 112,
+    "elapsed_s": 13.59,
+    "files": [
+      "tests/test_dashboard.py",
+      "tests/test_dashboard_analysis.py",
+      "tests/test_dashboard_edge_cases.py",
+      "tests/test_dashboard_management_ui.py",
+      "tests/test_dashboard_roles.py",
+      "tests/test_export_kpi_csv.py"
+    ],
+    "status": "PASS"
+  },
+  "U1_frames": {
+    "sessions_rows": 360129,
+    "products_rows": 314487,
+    "sessions_load_s": 9.25,
+    "products_load_s": 8.12,
+    "sessions_mem_mib": 145.2,
+    "products_mem_mib": 67.6,
+    "loaded_at": "2026-12-03T23:10:38+07:00"
+  },
+  "U2_pages": [
+    {
+      "page": "tong-quan (first run, cold cache)",
+      "seconds": 15.17,
+      "exceptions": 0,
+      "title": [
+        "Tổng quan điều hành"
+      ]
+    },
+    {
+      "page": "tong-quan",
+      "seconds": 0.39,
+      "exceptions": 0,
+      "errors": [],
+      "title": [
+        "Tổng quan điều hành"
+      ],
+      "charts": 2,
+      "dataframes": 1,
+      "metrics": 6
+    },
+    {
+      "page": "so-sanh",
+      "seconds": 0.49,
+      "exceptions": 0,
+      "errors": [],
+      "title": [
+        "So sánh hiệu suất"
+      ],
+      "charts": 2,
+      "dataframes": 1,
+      "metrics": 8
+    },
+    {
+      "page": "chat-luong-kenh",
+      "seconds": 0.24,
+      "exceptions": 0,
+      "errors": [],
+      "title": [
+        "Chất lượng kênh"
+      ],
+      "charts": 1,
+      "dataframes": 1,
+      "metrics": 0
+    },
+    {
+      "page": "pheu",
+      "seconds": 0.27,
+      "exceptions": 0,
+      "errors": [],
+      "title": [
+        "Phễu chuyển đổi"
+      ],
+      "charts": 2,
+      "dataframes": 3,
+      "metrics": 2
+    },
+    {
+      "page": "chi-tiet",
+      "seconds": 0.26,
+      "exceptions": 0,
+      "errors": [],
+      "title": [
+        "Phân tích chi tiết"
+      ],
+      "charts": 1,
+      "dataframes": 1,
+      "metrics": 0
+    },
+    {
+      "page": "phan-khuc",
+      "seconds": 0.27,
+      "exceptions": 0,
+      "errors": [],
+      "title": [
+        "Phân khúc khách hàng"
+      ],
+      "charts": 2,
+      "dataframes": 1,
+      "metrics": 0
+    },
+    {
+      "page": "canh-bao",
+      "seconds": 1.13,
+      "exceptions": 0,
+      "errors": [],
+      "title": [
+        "Cảnh báo theo ngưỡng"
+      ],
+      "charts": 0,
+      "dataframes": 1,
+      "metrics": 3
+    },
+    {
+      "page": "mo-phong",
+      "seconds": 0.14,
+      "exceptions": 0,
+      "errors": [],
+      "title": [
+        "Mô phỏng kịch bản"
+      ],
+      "charts": 1,
+      "dataframes": 2,
+      "metrics": 3
+    },
+    {
+      "page": "truy-vet",
+      "seconds": 1.25,
+      "exceptions": 0,
+      "errors": [],
+      "title": [
+        "Truy vết số liệu"
+      ],
+      "charts": 0,
+      "dataframes": 1,
+      "metrics": 3
+    }
+  ],
+  "U3_roles": {
+    "cmo": {
+      "title": [
+        "Tổng quan điều hành"
+      ],
+      "links": 6
+    },
+    "manager": {
+      "title": [
+        "So sánh hiệu suất"
+      ],
+      "links": 6
+    },
+    "specialist": {
+      "title": [
+        "Phễu chuyển đổi"
+      ],
+      "links": 4
+    },
+    "all": {
+      "title": [
+        "Tổng quan điều hành"
+      ],
+      "links": 9
+    }
+  },
+  "U9_csv": {
+    "rows": {
+      "v_kpi_conversion_revenue": 305,
+      "v_kpi_funnel": 305,
+      "v_kpi_traffic_engagement": 305
+    },
+    "manifest": {
+      "project": "data-warehouse-515714",
+      "source": "bigquery_kpi_views",
+      "status": "csv_ready_for_manual_looker_upload",
+      "start_date": "2020-12-12",
+      "end_date": "2020-12-18",
+      "max_rows_per_view": 10000,
+      "max_query_bytes": 134217728,
+      "rows_per_view": {
+        "v_kpi_traffic_engagement": 305,
+        "v_kpi_funnel": 305,
+        "v_kpi_conversion_revenue": 305
+      },
+      "files": {
+        "v_kpi_traffic_engagement": "/Users/lap14574/HCMUT/DW-DSS/Data-warehouse/evaluation/work/looker_csv/v_kpi_traffic_engagement.csv",
+        "v_kpi_funnel": "/Users/lap14574/HCMUT/DW-DSS/Data-warehouse/evaluation/work/looker_csv/v_kpi_funnel.csv",
+        "v_kpi_conversion_revenue": "/Users/lap14574/HCMUT/DW-DSS/Data-warehouse/evaluation/work/looker_csv/v_kpi_conversion_revenue.csv"
+      },
+      "created_at": "2026-12-03T16:11:25.625805+00:00",
+      "note": "Snapshot only. It does not create or refresh a Looker Studio live BigQuery connection."
+    }
+  },
+  "cases": [
+    {
+      "case": "U0",
+      "feature": "Bộ test dashboard có sẵn (mock)",
+      "action": "pytest 6 file test dashboard + export CSV",
+      "expected": "Tất cả pass",
+      "actual": "112/112 pass trong 13.59 s",
+      "time_ms": null,
+      "status": "PASS"
+    },
+    {
+      "case": "U1",
+      "feature": "Tải dữ liệu lần đầu (cold) từ BigQuery",
+      "action": "load_sessions + load_products (SQL của app, guard 128 MiB)",
+      "expected": "Tải xong < 30 s, đủ 360.129 phiên",
+      "actual": "17.4 s (360,129 phiên, 314,487 dòng sản phẩm; RAM frame 213 MiB)",
+      "time_ms": 17370,
+      "status": "PASS"
+    },
+    {
+      "case": "U2",
+      "feature": "Hiển thị 9 trang trên dữ liệu thật",
+      "action": "AppTest: chạy app (cache lạnh) rồi mở lần lượt 9 trang",
+      "expected": "9/9 trang có tiêu đề, 0 exception; trang (cache ấm) < 5 s",
+      "actual": "9/9 trang OK; lần đầu 15.2 s; mỗi trang 0.14–1.25 s (trung vị 0.27 s)",
+      "time_ms": 270,
+      "status": "PASS"
+    },
+    {
+      "case": "U3",
+      "feature": "Điều hướng theo vai trò",
+      "action": "Chọn CMO / Manager / Specialist / Tất cả",
+      "expected": "Trang chủ đúng vai trò; 6/6/4/9 liên kết trang",
+      "actual": "cmo: Tổng quan điều hành (6 trang); manager: So sánh hiệu suất (6 trang); specialist: Phễu chuyển đổi (4 trang); all: Tổng quan điều hành (9 trang)",
+      "time_ms": null,
+      "status": "PASS"
+    },
+    {
+      "case": "U4",
+      "feature": "Bộ lọc đa chiều",
+      "action": "12/2020 × {Organic Search, Direct} × {mobile, desktop} × US × người dùng mới",
+      "expected": "Chỉ giữ đúng các phiên thỏa mọi điều kiện; tổng theo từng kênh = tổng chung; < 500 ms",
+      "actual": "25,322 phiên, CR 0.71%, doanh thu 10,975 USD; lọc + tính KPI 23.9 ms",
+      "time_ms": 23.9,
+      "status": "PASS"
+    },
+    {
+      "case": "U5",
+      "feature": "Drill-down / roll-up (3 phân cấp)",
+      "action": "Khoan sâu nút lớn nhất mỗi cấp, rồi cộng ngược lên",
+      "expected": "Tổng các nút con = nút cha (phiên, doanh thu) ở mọi cấp",
+      "actual": "Kênh→Nguồn→Chiến dịch (Organic Search → google / organic: 1 chiến dịch); Tháng→Tuần→Ngày (12/2020: 5 tuần, tuần 07/12: 7 ngày); Nhóm SP→SP (Apparel: 92 SP); kênh 3 cấp 163.1 ms",
+      "time_ms": 163.1,
+      "status": "PASS"
+    },
+    {
+      "case": "U6",
+      "feature": "Mô phỏng what-if",
+      "action": "Giả định 0%; +10% traffic mọi kênh; CR ×101",
+      "expected": "0% = hiện trạng; +10% traffic → +10% doanh thu (CR, AOV giữ nguyên); CR mới ≤ 100%",
+      "actual": "0% → chênh 0.00 USD; +10% → doanh thu ×1.1000; CR tối đa sau cap 1.00",
+      "time_ms": null,
+      "status": "PASS"
+    },
+    {
+      "case": "U7",
+      "feature": "Cảnh báo theo ngưỡng (người dùng chỉnh)",
+      "action": "12/2020 → 01/2021 theo kênh, ngưỡng 10% / 20% / 40%",
+      "expected": "Ngưỡng thấp hơn không cho ít cảnh báo hơn; phản hồi < 1 s",
+      "actual": "Số cảnh báo: 10% → 16, 20% → 13, 40% → 11; 47.1 ms",
+      "time_ms": 47.1,
+      "status": "PASS"
+    },
+    {
+      "case": "U8",
+      "feature": "Truy vết số liệu",
+      "action": "4 KPI, 01–15/01/2021, desktop: so tử/mẫu UI với SQL Core",
+      "expected": "Tử số và mẫu số khớp SQL kiểm chứng",
+      "actual": "revenue_usd khớp; aov_usd khớp; engagement_rate khớp; add_to_cart_rate khớp",
+      "time_ms": null,
+      "status": "PASS"
+    },
+    {
+      "case": "U9",
+      "feature": "Xuất CSV cho Looker Studio",
+      "action": "export_kpi_csv: 12–18/12/2020, 3 KPI view",
+      "expected": "3 file CSV có dữ liệu, kiểm tra ngày/schema, guard 128 MiB",
+      "actual": "v_kpi_conversion_revenue: 305 dòng, v_kpi_funnel: 305 dòng, v_kpi_traffic_engagement: 305 dòng; 12.8 s",
+      "time_ms": 12789,
+      "status": "PASS"
+    }
+  ],
+  "passed": 10,
+  "total": 10
+}

@@ -1,0 +1,23 @@
+case,input_defect,expected,actual,status
+01,Valid page_view (control),valid,valid (kept),PASS
+02,Malformed JSON (truncated line),dead_letter (json_parse),dead_letter (json_parse: Expecting value: line 1 column 71 (char 70)),PASS
+03,JSON array instead of an object,dead_letter (json_parse),dead_letter (json_parse: message is not a JSON object),PASS
+04,Missing event_date,dead_letter (missing_or_invalid: event_date),dead_letter (missing_or_invalid: event_date),PASS
+05,event_date in wrong format (YYYY-MM-DD),dead_letter (missing_or_invalid: event_date),dead_letter (missing_or_invalid: event_date),PASS
+06,event_date not numeric,dead_letter (missing_or_invalid: event_date),dead_letter (missing_or_invalid: event_date),PASS
+07,Missing event_name,dead_letter (missing_or_invalid: event_name/event_timestamp),dead_letter (missing_or_invalid: event_name/event_timestamp),PASS
+08,Missing event_timestamp,dead_letter (missing_or_invalid: event_name/event_timestamp),dead_letter (missing_or_invalid: event_name/event_timestamp),PASS
+09,Purchase without transaction_id,dropped (purchase_without_transaction_id),dropped (purchase_without_transaction_id),PASS
+10,Purchase with placeholder transaction_id '(not set)',dropped (purchase_without_transaction_id),dropped (purchase_without_transaction_id),PASS
+11,Purchase with placeholder transaction_id '<Other>',dropped (purchase_without_transaction_id),dropped (purchase_without_transaction_id),PASS
+12,Purchase with revenue = 0,dropped (negative_or_zero_revenue),dropped (negative_or_zero_revenue),PASS
+13,Purchase with negative revenue (outlier/refund),dropped (negative_or_zero_revenue),dropped (negative_or_zero_revenue),PASS
+14,Purchase with NULL revenue,dropped (negative_or_zero_revenue),dropped (negative_or_zero_revenue),PASS
+15,Valid purchase (control),valid,valid (kept),PASS
+16,"No ga_session_id -> kept, logged, Unknown member later",valid (missing_session_id),valid (missing_session_id logged (use_unknown_dimension)),PASS
+17,Placeholders in geo/traffic/device fields,valid,valid (6/6 placeholders -> NULL),PASS
+18,Numbers sent as strings / non-numeric int_value,valid,"valid (timestamp/int_value -> INT64, 'abc' -> NULL)",PASS
+19,Missing nested structures (no params/items/device/geo),valid (missing_session_id),valid (missing_session_id logged (use_unknown_dimension); empty event_params/items/geo/ecommerce added),PASS
+20a,Exact duplicate event: first copy,valid,valid (kept),PASS
+20b,Exact duplicate event: second copy (same key),dropped (duplicate_event),dropped (duplicate_event logged=1),PASS
+21,Same user/time/name but different bundle id (not a duplicate),valid,valid (2 events kept for case-20 user (bundle 20 and 21)),PASS

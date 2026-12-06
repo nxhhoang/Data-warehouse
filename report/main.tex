@@ -168,7 +168,9 @@
 % Use a real UI screenshot when it exists, otherwise show its capture guide.
 \newcommand{\uiFigure}[2]{%
   \IfFileExists{image/ui/#2}{%
-    \includegraphics[width=0.94\textwidth]{image/ui/#2}%
+    \setlength{\fboxsep}{0pt}% Không tạo khoảng trắng hở giữa ảnh và viền
+    \setlength{\fboxrule}{0.8pt}% Độ dày của viền (có thể chỉnh 0.5pt - 1.5pt)
+    \fbox{\includegraphics[width=0.94\textwidth]{image/ui/#2}}%
   }{%
     \fbox{%
       \begin{minipage}[c][4cm][c]{0.9\textwidth}
@@ -246,11 +248,14 @@
 % \printunsrtglossary[type={symbols}, title={Danh sách ký hiệu}]
 % \printunsrtglossary[type={abbreviations}, title={Danh sách từ viết tắt}]
 \pagebreak
+\phantomsection
+\addcontentsline{toc}{section}{\listfigurename}
 \listoffigures
+\pagebreak
+\phantomsection
+\addcontentsline{toc}{section}{\listtablename}
 \listoftables
 \pagebreak
-\addcontentsline{toc}{section}{\listfigurename}
-\addcontentsline{toc}{section}{\listtablename}
 
 % }
 
@@ -267,7 +272,7 @@
     \hline
     2 & Nguyễn Xuân Huy Hoàng & 2311070 & Data Warehouse \& KPI Engineer: mô hình kho, tầng KPI và tích hợp hệ thống. \\
     \hline
-    3 & Trần Vĩnh Dũng & 2310574 & Data Engineer \& KPI Engineer : thu thập, biến đổi, chất lượng dữ liệu và hỗ trợ dashboard. \\
+    3 & Trần Vĩnh Dũng & 2310574 & Data Engineer: thu thập, biến đổi, chất lượng dữ liệu và hỗ trợ dashboard. \\
     \hline
   \end{xltabular}
   % \caption{Danh sách thành viên và phạm vi phụ trách}
@@ -319,11 +324,11 @@ Phụ lục này phản ánh vai trò thống nhất trong tài liệu phân cô
 \caption{Phạm vi phụ trách và minh chứng thực hiện}
 \label{tab:teamwork-evidence} \\
 \hline
-\textbf{Thành viên} & \textbf{Vai trò và phạm vi} & \textbf{Minh chứng triển khai/cộng tác} \\
+\textbf{Thành viên} & \textbf{Vai trò và phạm vi} & \textbf{Minh chứng tích hợp} \\
 \hline
 \endfirsthead
 \hline
-\textbf{Thành viên} & \textbf{Vai trò và phạm vi} & \textbf{Minh chứng triển khai/cộng tác} \\
+\textbf{Thành viên} & \textbf{Vai trò và phạm vi} & \textbf{Minh chứng tích hợp} \\
 \hline
 \endhead
 \hline
@@ -340,14 +345,16 @@ Nguyễn Xuân Huy Hoàng (2311070)
 & Merge \texttt{f30c272} và \texttt{537924d} để tích hợp các nhánh warehouse/dashboard. Commit \texttt{da06b54} kiểm thử Publisher -- Emulator -- DirectRunner và \texttt{ef86de1} kiểm thử Sandbox cùng đóng gói Docker. Các công việc vận hành liên quan quota, quản lý PID, cấu hình môi trường và tài liệu chạy hệ thống. \\
 \hline
 Trần Vĩnh Dũng (2310574)
-& Data Engineer \& KPI Engineer. Biến đổi dữ liệu, thông tin phiên và sản phẩm, hỗ trợ pipeline, chất lượng dữ liệu và dashboard, tầng KPI.
-& Phạm vi nghiệp vụ/dashboard được tổ chức qua các trang tổng quan, so sánh, phễu, drill-down, phân khúc, cảnh báo, mô phỏng và truy vết. Quá trình nghiệm thu và trình bày demo được thực hiện theo phối hợp chung của nhóm. \\
+& Data Engineer. Biến đổi dữ liệu, thông tin phiên và sản phẩm, hỗ trợ pipeline, chất lượng dữ liệu và dashboard.
+& Phạm vi được đối chiếu qua các artifact tích hợp: \texttt{src/pipeline/dataflow\_pipeline.py}, các mô hình trong \texttt{src/warehouse/models/staging}, \texttt{core} và \texttt{marts}, cùng các trang phân tích trong \texttt{src/dashboard}. Quá trình nghiệm thu và trình bày demo được thực hiện theo phối hợp chung của nhóm. \\
 \end{xltabular}
+
+Minh chứng trong bảng gồm commit cá nhân và artifact tích hợp. Artifact cho biết phạm vi đã được kiểm chứng trong sản phẩm, không được dùng để suy ra tác giả hay tỷ lệ đóng góp cá nhân. \medskip
 
 \subsection*{Cách phối hợp}
 
-Nhóm tổ chức phát triển theo từng nhánh độc lập trên GitHub trước khi hợp nhất về nhánh tích hợp \texttt{main}. Chiến lược này giúp đồng bộ toàn bộ phần mô hình dữ liệu, định nghĩa khóa và giao diện dashboard vào một luồng mã nguồn thống nhất, tránh tình trạng phân mảnh thành nhiều phiên bản rời rạc. Sau khi tích hợp, toàn bộ chuỗi xử lý từ Publisher, DirectRunner, dbt đến dashboard đều được kiểm thử đồng bộ trên cùng một batch dữ liệu, đi kèm sự hỗ trợ chéo giữa các thành viên ở các mảng xử lý dữ liệu, kho dữ liệu, trực quan hóa và tài liệu triển khai.\medskip
+Nhóm tổ chức phát triển theo từng nhánh độc lập trên GitHub trước khi hợp nhất về nhánh tích hợp \texttt{main}. Chiến lược này giúp đồng bộ toàn bộ phần mô hình dữ liệu, định nghĩa khóa và giao diện dashboard vào một luồng mã nguồn thống nhất, tránh tình trạng phân mảnh thành nhiều phiên bản rời rạc. Sau khi tích hợp, cùng một batch của từng ngày được dùng xuyên suốt từ Publisher đến bước kiểm thử kho; sau khi nạp đủ 92 batch ngày, toàn bộ kho được dựng lại và dashboard được kiểm thử trên dữ liệu tích hợp. Các thành viên hỗ trợ chéo nhau ở các mảng xử lý dữ liệu, kho dữ liệu, trực quan hóa và tài liệu triển khai.\medskip
 
-Nội dung báo cáo và tài liệu trình bày được biên soạn dựa hoàn toàn trên kết quả thực nghiệm thực tế, với các bằng chứng kiểm chứng lưu trực tiếp trong repository bao gồm: kịch bản test pipeline cục bộ, nhật ký chạy (log) dbt, kết quả đối soát KPI view, thống kê sử dụng BigQuery và nhật ký replay trên Docker. Để đảm bảo tính minh bạch về phạm vi hoàn thiện của hệ thống, các phần trình bày đều phân định rõ ràng đâu là số liệu phân tích toàn kỳ, đâu là kết quả từ mẫu kiểm thử nhanh 100 event, và đâu là các hạng mục mở rộng mới dừng ở mức thiết kế chưa đưa vào vận hành thực tế.
+Nội dung báo cáo và tài liệu trình bày được biên soạn dựa trên kết quả thực nghiệm, với các bằng chứng kiểm chứng lưu trong repository gồm kịch bản test pipeline cục bộ, nhật ký dbt, kết quả đối soát KPI view, thống kê sử dụng BigQuery và nhật ký replay trên Docker của các smoke/integration test một phần. Đợt replay và đo lường toàn kỳ 92 ngày chạy trực tiếp trên macOS, không dùng Docker. Các phần trình bày phân định rõ số liệu phân tích toàn kỳ, kết quả từ fixture 9 event, bộ 22 bản ghi bẩn, batch một ngày và các hạng mục mở rộng chưa đưa vào vận hành thực tế.
 
 \end{document}

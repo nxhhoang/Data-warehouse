@@ -1,0 +1,567 @@
+{
+  "environment": {
+    "recorded_at": "2026-12-03T23:04:28+07:00",
+    "os": "Darwin 25.6.0 (arm64)",
+    "python": "3.12.13",
+    "cpu_count": 8,
+    "cpu": "Apple M1",
+    "ram_gib": 16.0,
+    "apache_beam": "2.78.0",
+    "google.cloud.bigquery": "3.47.0",
+    "pandas": "3.1.2",
+    "streamlit": "1.68.0"
+  },
+  "A_queries": [
+    {
+      "window": "1 day",
+      "query": "Q1 Daily overview",
+      "layer": "Raw",
+      "dry_run_mib": 14.46,
+      "bytes_processed_mib": 14.46,
+      "latency_s_median": 2.194,
+      "server_ms_median": 688,
+      "within_128MiB": true
+    },
+    {
+      "window": "1 day",
+      "query": "Q1 Daily overview",
+      "layer": "Core",
+      "dry_run_mib": 8.24,
+      "bytes_processed_mib": 8.24,
+      "latency_s_median": 1.549,
+      "server_ms_median": 182,
+      "within_128MiB": true
+    },
+    {
+      "window": "1 day",
+      "query": "Q1 Daily overview",
+      "layer": "Mart",
+      "dry_run_mib": 1.95,
+      "bytes_processed_mib": 1.95,
+      "latency_s_median": 1.837,
+      "server_ms_median": 546,
+      "within_128MiB": true
+    },
+    {
+      "window": "1 day",
+      "query": "Q1 Daily overview",
+      "layer": "KPI view",
+      "dry_run_mib": 11.2,
+      "bytes_processed_mib": 11.2,
+      "latency_s_median": 1.781,
+      "server_ms_median": 214,
+      "within_128MiB": true
+    },
+    {
+      "window": "1 day",
+      "query": "Q2 Channel comparison",
+      "layer": "Core",
+      "dry_run_mib": 13.74,
+      "bytes_processed_mib": 13.74,
+      "latency_s_median": 1.571,
+      "server_ms_median": 166,
+      "within_128MiB": true
+    },
+    {
+      "window": "1 day",
+      "query": "Q2 Channel comparison",
+      "layer": "Mart",
+      "dry_run_mib": 2.93,
+      "bytes_processed_mib": 2.93,
+      "latency_s_median": 1.587,
+      "server_ms_median": 260,
+      "within_128MiB": true
+    },
+    {
+      "window": "1 day",
+      "query": "Q2 Channel comparison",
+      "layer": "KPI view",
+      "dry_run_mib": 11.69,
+      "bytes_processed_mib": 11.69,
+      "latency_s_median": 1.908,
+      "server_ms_median": 256,
+      "within_128MiB": true
+    },
+    {
+      "window": "1 day",
+      "query": "Q3 Funnel by device",
+      "layer": "Raw",
+      "dry_run_mib": 13.52,
+      "bytes_processed_mib": 13.52,
+      "latency_s_median": 2.227,
+      "server_ms_median": 537,
+      "within_128MiB": true
+    },
+    {
+      "window": "1 day",
+      "query": "Q3 Funnel by device",
+      "layer": "Core",
+      "dry_run_mib": 21.99,
+      "bytes_processed_mib": 21.99,
+      "latency_s_median": 1.39,
+      "server_ms_median": 198,
+      "within_128MiB": true
+    },
+    {
+      "window": "1 day",
+      "query": "Q3 Funnel by device",
+      "layer": "Mart",
+      "dry_run_mib": 3.91,
+      "bytes_processed_mib": 3.91,
+      "latency_s_median": 1.468,
+      "server_ms_median": 229,
+      "within_128MiB": true
+    },
+    {
+      "window": "1 day",
+      "query": "Q3 Funnel by device",
+      "layer": "KPI view",
+      "dry_run_mib": 4.4,
+      "bytes_processed_mib": 4.4,
+      "latency_s_median": 1.472,
+      "server_ms_median": 191,
+      "within_128MiB": true
+    },
+    {
+      "window": "7 days",
+      "query": "Q1 Daily overview",
+      "layer": "Raw",
+      "dry_run_mib": 108.63,
+      "bytes_processed_mib": 108.63,
+      "latency_s_median": 3.055,
+      "server_ms_median": 1108,
+      "within_128MiB": true
+    },
+    {
+      "window": "7 days",
+      "query": "Q1 Daily overview",
+      "layer": "Core",
+      "dry_run_mib": 8.24,
+      "bytes_processed_mib": 8.24,
+      "latency_s_median": 1.642,
+      "server_ms_median": 184,
+      "within_128MiB": true
+    },
+    {
+      "window": "7 days",
+      "query": "Q1 Daily overview",
+      "layer": "Mart",
+      "dry_run_mib": 1.95,
+      "bytes_processed_mib": 1.95,
+      "latency_s_median": 1.546,
+      "server_ms_median": 266,
+      "within_128MiB": true
+    },
+    {
+      "window": "7 days",
+      "query": "Q1 Daily overview",
+      "layer": "KPI view",
+      "dry_run_mib": 11.2,
+      "bytes_processed_mib": 11.2,
+      "latency_s_median": 1.721,
+      "server_ms_median": 198,
+      "within_128MiB": true
+    },
+    {
+      "window": "7 days",
+      "query": "Q2 Channel comparison",
+      "layer": "Core",
+      "dry_run_mib": 13.74,
+      "bytes_processed_mib": 13.74,
+      "latency_s_median": 1.421,
+      "server_ms_median": 172,
+      "within_128MiB": true
+    },
+    {
+      "window": "7 days",
+      "query": "Q2 Channel comparison",
+      "layer": "Mart",
+      "dry_run_mib": 2.93,
+      "bytes_processed_mib": 2.93,
+      "latency_s_median": 1.673,
+      "server_ms_median": 314,
+      "within_128MiB": true
+    },
+    {
+      "window": "7 days",
+      "query": "Q2 Channel comparison",
+      "layer": "KPI view",
+      "dry_run_mib": 11.69,
+      "bytes_processed_mib": 11.69,
+      "latency_s_median": 1.523,
+      "server_ms_median": 228,
+      "within_128MiB": true
+    },
+    {
+      "window": "7 days",
+      "query": "Q3 Funnel by device",
+      "layer": "Raw",
+      "dry_run_mib": 101.49,
+      "bytes_processed_mib": 101.49,
+      "latency_s_median": 2.399,
+      "server_ms_median": 880,
+      "within_128MiB": true
+    },
+    {
+      "window": "7 days",
+      "query": "Q3 Funnel by device",
+      "layer": "Core",
+      "dry_run_mib": 21.99,
+      "bytes_processed_mib": 21.99,
+      "latency_s_median": 1.575,
+      "server_ms_median": 250,
+      "within_128MiB": true
+    },
+    {
+      "window": "7 days",
+      "query": "Q3 Funnel by device",
+      "layer": "Mart",
+      "dry_run_mib": 3.91,
+      "bytes_processed_mib": 3.91,
+      "latency_s_median": 1.533,
+      "server_ms_median": 162,
+      "within_128MiB": true
+    },
+    {
+      "window": "7 days",
+      "query": "Q3 Funnel by device",
+      "layer": "KPI view",
+      "dry_run_mib": 4.4,
+      "bytes_processed_mib": 4.4,
+      "latency_s_median": 1.796,
+      "server_ms_median": 216,
+      "within_128MiB": true
+    },
+    {
+      "window": "31 days",
+      "query": "Q1 Daily overview",
+      "layer": "Raw",
+      "dry_run_mib": 403.37,
+      "bytes_processed_mib": 403.37,
+      "latency_s_median": 3.067,
+      "server_ms_median": 1617,
+      "within_128MiB": false
+    },
+    {
+      "window": "31 days",
+      "query": "Q1 Daily overview",
+      "layer": "Core",
+      "dry_run_mib": 8.24,
+      "bytes_processed_mib": 8.24,
+      "latency_s_median": 1.651,
+      "server_ms_median": 208,
+      "within_128MiB": true
+    },
+    {
+      "window": "31 days",
+      "query": "Q1 Daily overview",
+      "layer": "Mart",
+      "dry_run_mib": 1.95,
+      "bytes_processed_mib": 1.95,
+      "latency_s_median": 1.485,
+      "server_ms_median": 223,
+      "within_128MiB": true
+    },
+    {
+      "window": "31 days",
+      "query": "Q1 Daily overview",
+      "layer": "KPI view",
+      "dry_run_mib": 11.2,
+      "bytes_processed_mib": 11.2,
+      "latency_s_median": 2.251,
+      "server_ms_median": 354,
+      "within_128MiB": true
+    },
+    {
+      "window": "31 days",
+      "query": "Q2 Channel comparison",
+      "layer": "Core",
+      "dry_run_mib": 13.74,
+      "bytes_processed_mib": 13.74,
+      "latency_s_median": 1.595,
+      "server_ms_median": 168,
+      "within_128MiB": true
+    },
+    {
+      "window": "31 days",
+      "query": "Q2 Channel comparison",
+      "layer": "Mart",
+      "dry_run_mib": 2.93,
+      "bytes_processed_mib": 2.93,
+      "latency_s_median": 1.466,
+      "server_ms_median": 196,
+      "within_128MiB": true
+    },
+    {
+      "window": "31 days",
+      "query": "Q2 Channel comparison",
+      "layer": "KPI view",
+      "dry_run_mib": 11.69,
+      "bytes_processed_mib": 11.69,
+      "latency_s_median": 1.809,
+      "server_ms_median": 240,
+      "within_128MiB": true
+    },
+    {
+      "window": "31 days",
+      "query": "Q3 Funnel by device",
+      "layer": "Raw",
+      "dry_run_mib": 376.59,
+      "bytes_processed_mib": 376.59,
+      "latency_s_median": 2.789,
+      "server_ms_median": 1308,
+      "within_128MiB": false
+    },
+    {
+      "window": "31 days",
+      "query": "Q3 Funnel by device",
+      "layer": "Core",
+      "dry_run_mib": 21.99,
+      "bytes_processed_mib": 21.99,
+      "latency_s_median": 1.624,
+      "server_ms_median": 230,
+      "within_128MiB": true
+    },
+    {
+      "window": "31 days",
+      "query": "Q3 Funnel by device",
+      "layer": "Mart",
+      "dry_run_mib": 3.91,
+      "bytes_processed_mib": 3.91,
+      "latency_s_median": 1.448,
+      "server_ms_median": 192,
+      "within_128MiB": true
+    },
+    {
+      "window": "31 days",
+      "query": "Q3 Funnel by device",
+      "layer": "KPI view",
+      "dry_run_mib": 4.4,
+      "bytes_processed_mib": 4.4,
+      "latency_s_median": 1.602,
+      "server_ms_median": 226,
+      "within_128MiB": true
+    },
+    {
+      "window": "92 days",
+      "query": "Q1 Daily overview",
+      "layer": "Raw",
+      "dry_run_mib": 1055.41,
+      "bytes_processed_mib": 1055.41,
+      "latency_s_median": 5.08,
+      "server_ms_median": 3578,
+      "within_128MiB": false
+    },
+    {
+      "window": "92 days",
+      "query": "Q1 Daily overview",
+      "layer": "Core",
+      "dry_run_mib": 8.24,
+      "bytes_processed_mib": 8.24,
+      "latency_s_median": 1.78,
+      "server_ms_median": 336,
+      "within_128MiB": true
+    },
+    {
+      "window": "92 days",
+      "query": "Q1 Daily overview",
+      "layer": "Mart",
+      "dry_run_mib": 1.95,
+      "bytes_processed_mib": 1.95,
+      "latency_s_median": 1.439,
+      "server_ms_median": 192,
+      "within_128MiB": true
+    },
+    {
+      "window": "92 days",
+      "query": "Q1 Daily overview",
+      "layer": "KPI view",
+      "dry_run_mib": 11.2,
+      "bytes_processed_mib": 11.2,
+      "latency_s_median": 2.111,
+      "server_ms_median": 429,
+      "within_128MiB": true
+    },
+    {
+      "window": "92 days",
+      "query": "Q2 Channel comparison",
+      "layer": "Core",
+      "dry_run_mib": 13.74,
+      "bytes_processed_mib": 13.74,
+      "latency_s_median": 1.519,
+      "server_ms_median": 167,
+      "within_128MiB": true
+    },
+    {
+      "window": "92 days",
+      "query": "Q2 Channel comparison",
+      "layer": "Mart",
+      "dry_run_mib": 2.93,
+      "bytes_processed_mib": 2.93,
+      "latency_s_median": 1.409,
+      "server_ms_median": 191,
+      "within_128MiB": true
+    },
+    {
+      "window": "92 days",
+      "query": "Q2 Channel comparison",
+      "layer": "KPI view",
+      "dry_run_mib": 11.69,
+      "bytes_processed_mib": 11.69,
+      "latency_s_median": 1.699,
+      "server_ms_median": 234,
+      "within_128MiB": true
+    },
+    {
+      "window": "92 days",
+      "query": "Q3 Funnel by device",
+      "layer": "Raw",
+      "dry_run_mib": 984.07,
+      "bytes_processed_mib": 984.07,
+      "latency_s_median": 4.747,
+      "server_ms_median": 2817,
+      "within_128MiB": false
+    },
+    {
+      "window": "92 days",
+      "query": "Q3 Funnel by device",
+      "layer": "Core",
+      "dry_run_mib": 21.99,
+      "bytes_processed_mib": 21.99,
+      "latency_s_median": 1.434,
+      "server_ms_median": 197,
+      "within_128MiB": true
+    },
+    {
+      "window": "92 days",
+      "query": "Q3 Funnel by device",
+      "layer": "Mart",
+      "dry_run_mib": 3.91,
+      "bytes_processed_mib": 3.91,
+      "latency_s_median": 1.38,
+      "server_ms_median": 184,
+      "within_128MiB": true
+    },
+    {
+      "window": "92 days",
+      "query": "Q3 Funnel by device",
+      "layer": "KPI view",
+      "dry_run_mib": 4.4,
+      "bytes_processed_mib": 4.4,
+      "latency_s_median": 1.667,
+      "server_ms_median": 180,
+      "within_128MiB": true
+    }
+  ],
+  "B_dashboard_in_memory": {
+    "frames": {
+      "sessions_rows": 360129,
+      "products_rows": 314487,
+      "sessions_load_s": 12.29,
+      "products_load_s": 8.45,
+      "sessions_mem_mib": 145.2,
+      "products_mem_mib": 67.6,
+      "loaded_at": "2026-12-03T23:09:19+07:00"
+    },
+    "rows": [
+      {
+        "window": "1 day",
+        "sessions_in_window": 4824,
+        "filter_ms": 7.8,
+        "summarize_ms": 8.4,
+        "funnel_ms": 9.1,
+        "breakdown_channel_ms": 12.5
+      },
+      {
+        "window": "7 days",
+        "sessions_in_window": 34370,
+        "filter_ms": 12.9,
+        "summarize_ms": 14.5,
+        "funnel_ms": 14.7,
+        "breakdown_channel_ms": 21.7
+      },
+      {
+        "window": "31 days",
+        "sessions_in_window": 133351,
+        "filter_ms": 21.5,
+        "summarize_ms": 26.0,
+        "funnel_ms": 26.5,
+        "breakdown_channel_ms": 47.6
+      },
+      {
+        "window": "92 days",
+        "sessions_in_window": 360129,
+        "filter_ms": 1.1,
+        "summarize_ms": 14.1,
+        "funnel_ms": 14.5,
+        "breakdown_channel_ms": 65.8
+      }
+    ]
+  },
+  "C_pipeline": {
+    "replay_one_day_20201218": {
+      "day": "20201218",
+      "events": 56742,
+      "valid": 56741,
+      "seconds": 169,
+      "attempt": 1,
+      "events_per_s": 335.8,
+      "extract_bytes_mib": 51.87,
+      "setup_s": 7.0,
+      "extract_publish_s": 84.8,
+      "collect_transform_verify_load_s": 77.7,
+      "teardown_s": 0.0
+    },
+    "replay_92_days": {
+      "events_all_92_days": 4295584,
+      "seconds_timed": 12101,
+      "hours_timed": 3.36,
+      "overall_events_per_s": 352.4,
+      "fit_seconds_per_1k_events": 2.556,
+      "fit_fixed_overhead_s": 13.2,
+      "fit_r2": 0.901
+    },
+    "directrunner_scaling": [
+      {
+        "events": 1000,
+        "seconds": 3.02,
+        "events_per_s": 331.1,
+        "peak_rss_mib": 215.0,
+        "valid": 1000,
+        "dropped": 0,
+        "dead_letter": 0,
+        "accounting": "PASS"
+      },
+      {
+        "events": 10000,
+        "seconds": 5.24,
+        "events_per_s": 1908.4,
+        "peak_rss_mib": 423.1,
+        "valid": 10000,
+        "dropped": 0,
+        "dead_letter": 0,
+        "accounting": "PASS"
+      },
+      {
+        "events": 56741,
+        "seconds": 20.36,
+        "events_per_s": 2786.9,
+        "peak_rss_mib": 1492.4,
+        "valid": 56741,
+        "dropped": 0,
+        "dead_letter": 0,
+        "accounting": "PASS"
+      },
+      {
+        "events": 113482,
+        "seconds": 40.58,
+        "events_per_s": 2796.5,
+        "peak_rss_mib": 2414.9,
+        "valid": 113482,
+        "dropped": 0,
+        "dead_letter": 0,
+        "accounting": "PASS"
+      }
+    ]
+  }
+}
