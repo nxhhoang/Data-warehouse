@@ -51,7 +51,7 @@ Quá trình chạy thực hiện như sau:
   \item Pub/Sub Emulator làm broker cục bộ giữa publisher và Beam. Pipeline chờ subscription, xử lý các nhánh valid, dead-letter và quality log, rồi ghi chúng thành JSONL.
   \item Sau khi output ổn định, orchestration dừng publisher/pipeline trước khi đóng emulator. File valid được nạp vào raw trên Sandbox bằng \texttt{load\_table\_from\_file} \parencite{bigquery-sandbox}.
   \item dbt thực hiện staging, dựng fact và dimension, xây bốn marts, rồi kiểm tra khóa ngoại, đối chiếu doanh thu và đối chiếu KPI với raw. Cách tổ chức view cho staging và table cho core/marts theo cấu hình dbt của project \parencite{dbt-materializations}.
-  \item Ba KPI view giúp dashboard tiêu thụ cùng một định nghĩa số liệu. Streamlit có thể chạy cùng dữ liệu với Docker hoặc kết nối BigQuery từ máy phát triển.
+  \item Ba KPI view phục vụ xuất CSV/Looker Studio và đối chiếu số liệu. Streamlit nạp frame phiên từ \texttt{core.fct\_sessions}, frame sản phẩm từ \texttt{marts.fct\_product\_channel\_daily}, rồi tính KPI bằng pandas theo cùng dictionary. Streamlit có thể chạy cùng dữ liệu với Docker hoặc kết nối BigQuery từ máy phát triển.
 \end{enumerate}
 
 Việc ghi JSONL trung gian có mục đích rõ ràng: Sandbox không được dùng như một streaming insert endpoint cho luồng này. Batch load từ file vẫn cho phép kiểm tra toàn bộ đường đi của sự kiện mà không thêm một dịch vụ trung chuyển. \medskip
@@ -84,7 +84,7 @@ python scripts/verify_sandbox.py
 python scripts/report_bigquery_usage.py
 \end{lstlisting} \medskip
 
-Pipeline đọc streaming từ emulator nên trạng thái chờ subscription không có nghĩa query bị treo. Đầu ra có timeout và điều kiện ổn định, watchdog theo dõi tài nguyên và các process được dọn khi kết thúc. Cơ chế dọn dữ liệu khác với cơ chế ngừng process: bảng ngày đã có dữ liệu sẽ bị loader từ chối ghi đè trừ khi người dùng truyền \texttt{--replace-day}. Trường hợp không muốn thay cả bảng ngày, hãy dùng dataset test riêng. \medskip
+Ở chế độ streaming, pipeline đọc trực tiếp từ subscription của emulator nên trạng thái chờ subscription không có nghĩa query bị treo. Đầu ra có timeout và điều kiện ổn định, watchdog theo dõi tài nguyên và các process được dọn khi kết thúc. Cơ chế dọn dữ liệu khác với cơ chế ngừng process: bảng ngày đã có dữ liệu sẽ bị loader từ chối ghi đè trừ khi người dùng truyền \texttt{--replace-day}. Trường hợp không muốn thay cả bảng ngày, hãy dùng dataset test riêng. \medskip
 
 Dashboard chạy trực tiếp bằng: \medskip
 
@@ -189,7 +189,7 @@ Chức năng phục vụ Specialist phát hiện bước nào có nhiều phiên
   \label{fig:ui-funnel}
 \end{figure}
 
-Phễu gồm \texttt{view\_item} $\rightarrow$ \texttt{add\_to\_cart} $\rightarrow$ \texttt{begin\_checkout} $\rightarrow$ \texttt{add\_shipping\_info} $\rightarrow$ \texttt{add\_payment\_info} $\rightarrow$ giao dịch hợp lệ. Tử số của purchase completion là các phiên có cả payment info và giao dịch hợp lệ; abandonment lấy $1$ trừ tỷ lệ phiên có cả cart và giao dịch hợp lệ trên số phiên có cart. Các bước được đếm bằng cờ phiên, không đòi hỏi đúng thứ tự, nên không diễn giải thành một chuỗi hành trình bắt buộc. Toggle mặc định chỉ giữ ngày có cart tracking; ngày thiếu tracking được để trống, không nội suy. \medskip
+Phễu gồm \texttt{view\_item} $\rightarrow$ \texttt{add\_to\_cart} $\rightarrow$ \texttt{begin\_checkout} $\rightarrow$ \texttt{add\_shipping\_info} $\rightarrow$ \texttt{add\_payment\_info} $\rightarrow$ giao dịch hợp lệ. Tử số của purchase completion là các phiên có cả payment info và giao dịch hợp lệ; abandonment lấy $1$ trừ tỷ lệ phiên có cả cart và giao dịch hợp lệ trên số phiên có cart. Các bước được đếm bằng cờ phiên, không đòi hỏi đúng thứ tự, nên không diễn giải thành một chuỗi hành trình bắt buộc. Bốn tỷ lệ chuyển bước đầu là tỷ số giữa hai số đếm cờ phiên, không phải xác suất có điều kiện; tử số có thể lớn hơn mẫu số, chẳng hạn shipping đạt $8.565/8.564 = 100{,}01\%$. Toggle mặc định chỉ giữ ngày có cart tracking; ngày thiếu tracking được để trống, không nội suy. \medskip
 
 Tab ``Theo nhóm sản phẩm'' minh họa các bước item view, add-to-cart, checkout, units sold và item revenue; tỷ lệ bổ trợ là $\sum\text{units sold}/\sum\text{checkout events}$. Dữ liệu dùng \texttt{fct\_item\_events} và \texttt{fct\_purchase\_items} ở upstream rồi được tổng hợp trong product mart. Không đưa conversion rate ``xem sản phẩm $\rightarrow$ mua'' vào báo cáo như một kết luận chính xác vì catalog bị làm mờ gần như tách rời giữa hai hoạt động. Nhóm sản phẩm chỉ lọc product frame và không được dùng làm bằng chứng rằng KPI phiên được lọc theo item.
 
