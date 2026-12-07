@@ -2,7 +2,8 @@
 
 import pytest
 
-from src.dashboard.roles import PAGE_URLS, allowed_paths, first_page
+from src.dashboard.roles import (NAV_SECTIONS, PAGE_URLS, ROLE_OPTIONS, allowed_paths,
+                                 first_page, nav_sections)
 
 
 def test_all_mode_keeps_all_pages_in_order():
@@ -36,3 +37,20 @@ def test_specialist_gets_funnel_segment_and_trace():
 def test_unknown_role_is_rejected():
     with pytest.raises(ValueError, match="Unknown management role"):
         allowed_paths("intern")
+
+
+def test_nav_sections_cover_every_page_once_in_order():
+    grouped = tuple(path for _, paths in NAV_SECTIONS for path in paths)
+    assert grouped == PAGE_URLS
+
+
+@pytest.mark.parametrize("role", ROLE_OPTIONS)
+def test_nav_sections_follow_the_role_and_drop_empty_groups(role):
+    sections = nav_sections(role)
+    assert tuple(path for _, paths in sections for path in paths) == allowed_paths(role)
+    assert all(paths for _, paths in sections)
+
+
+def test_specialist_sees_no_overview_or_planning_group():
+    headings = [heading for heading, _ in nav_sections("specialist")]
+    assert headings == ["Phân tích", "Kiểm chứng"]

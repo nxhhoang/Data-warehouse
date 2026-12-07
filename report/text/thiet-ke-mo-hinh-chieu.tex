@@ -218,9 +218,12 @@ Ba bảng staging (\texttt{stg\_ga4\_events}, \texttt{stg\_ga4\_items}, \texttt{
 
 \subsubsection{Tám bảng dimension}
 
-\begin{xltabular}{\textwidth}{>{\raggedright\arraybackslash}p{3.5cm} >{\raggedright\arraybackslash}p{4.5cm} >{\raggedright\arraybackslash}X}
-\caption{Khóa và thuộc tính của tám dimension}
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{xltabular}{\textwidth}{>{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}X}
+\caption{Các bảng dimension}
 \label{tab:dimensions} \\
+
+
 \hline
 \textbf{Dimension} & \textbf{Business Key và Surrogate Key} & \textbf{Thuộc tính} \\
 \hline
@@ -296,9 +299,12 @@ Mỗi dimension thêm một dòng dự phòng có khóa $-1$, thường gọi l�
 
 Marts chỉ lưu các số đếm và số tiền có thể cộng theo grain, không lưu sẵn tỷ lệ để tránh cộng các tỷ lệ không tương thích mẫu. Các tỷ lệ chuyển đổi, AOV, doanh thu trên phiên hoặc trên người dùng được tính từ tử số và mẫu số ở KPI views.
 
-\begin{xltabular}{\textwidth}{>{\raggedright\arraybackslash}p{4.7cm} >{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}X}
-\caption{Grain và nội dung của bốn bảng marts}
-\label{tab:marts-detail} \\
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{xltabular}{\textwidth}{>{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}X}
+\caption{Bảng tổng hợp và nguồn dữ liệu của KPI}
+\label{tab:kpi-source} \\
+
+
 \hline
 \textbf{Bảng mart} & \textbf{Grain} & \textbf{Trường số đo} \\
 \hline

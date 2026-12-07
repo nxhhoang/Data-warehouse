@@ -110,10 +110,6 @@ def render_sidebar(df: pd.DataFrame, products: pd.DataFrame,
         )
 
     panel = st.sidebar.expander("Bộ lọc", expanded=False)
-    panel.caption(
-        "Các bộ lọc chỉ áp dụng khi dữ liệu có chiều tương ứng. Nhóm sản phẩm "
-        "chỉ lọc số liệu sản phẩm; quốc gia và loại người dùng chỉ lọc KPI theo phiên."
-    )
     picked = panel.date_input(
         "Khoảng thời gian", value=(min_date, max_date),
         min_value=min_date, max_value=max_date, format="DD/MM/YYYY", key="f_dates",
@@ -145,8 +141,10 @@ def render_sidebar(df: pd.DataFrame, products: pd.DataFrame,
     product_categories = panel.multiselect(
         "Nhóm sản phẩm", sorted(products["item_category"].dropna().unique().tolist()),
         placeholder="Tất cả nhóm sản phẩm", key="f_product_categories",
+        help="Chỉ lọc số liệu sản phẩm.",
     )
-    user_type = panel.radio("Loại người dùng", USER_TYPES, key="f_user_type")
+    user_type = panel.radio("Loại người dùng", USER_TYPES, key="f_user_type",
+                            help="Chỉ lọc KPI theo phiên, không lọc số liệu sản phẩm.")
 
     return Filters(
         start=pd.Timestamp(start), end=pd.Timestamp(end),

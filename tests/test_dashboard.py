@@ -406,3 +406,31 @@ def test_fmt_delta():
     assert fmt_delta(-0.05) == "-5,0%"
     assert fmt_delta(float("nan")) is None
     assert fmt_delta(0.0001) is None
+
+
+def test_kpi_display_table_keeps_numbers_and_units(sessions):
+    from src.dashboard.formatting import SHARE, kpi_display_table
+
+    table = kpi.breakdown(sessions, "channel_group")
+    shown = kpi_display_table(table, "channel_group", "Kênh",
+                              ("sessions", "revenue_usd", "revenue_share_total"),
+                              labels={"revenue_share_total": "Tỷ trọng"})
+    assert list(shown.columns) == ["Kênh", kpi.label("sessions"), kpi.label("revenue_usd"),
+                                   "Tỷ trọng"]
+    # Numeric values, so a click on the header sorts by value, not by text
+    assert pd.api.types.is_numeric_dtype(shown[kpi.label("revenue_usd")])
+    shown.insert(0, "Hạng", range(len(shown)))  # callers' edits keep the units
+    assert shown.attrs["units"] == {kpi.label("sessions"): "phiên",
+                                    kpi.label("revenue_usd"): kpi.unit("revenue_usd"),
+                                    "Tỷ trọng": SHARE}
+
+
+def test_filter_parts_lists_only_active_filters():
+    from src.dashboard.filters import USER_TYPES
+    from src.dashboard.views.common import filter_parts
+
+    start, end = pd.Timestamp("2020-11-01"), pd.Timestamp("2021-01-31")
+    assert filter_parts(Filters(start, end)) == []
+    f = Filters(start, end, channels=("Direct", "Email"), user_type=USER_TYPES[1],
+                product_categories=("Apparel",))
+    assert filter_parts(f) == ["Kênh: Direct, Email", "Nhóm sản phẩm: Apparel", USER_TYPES[1]]

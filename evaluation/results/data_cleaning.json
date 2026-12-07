@@ -258,6 +258,11 @@
   "C_purchase_validity": {
     "source": {
       "purchase_events": 5692,
+      "txn_null": 23,
+      "txn_not_set": 883,
+      "txn_other": 0,
+      "txn_data_deleted": 0,
+      "txn_empty": 0,
       "bad_txn": 906,
       "bad_revenue": 0.0,
       "bad_txn_revenue": 31817.0

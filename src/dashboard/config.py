@@ -14,7 +14,8 @@ KPI_DICTIONARY_PATH = REPO_ROOT / "src" / "kpi" / "kpi_dictionary.yaml"
 DATA_SOURCES = ("mock", "bigquery")
 
 # Values of core.dim_traffic_source.channel_group, in display order.
-# 'Unknown' is the unknown member (key -1) and always sorts last.
+# 'Unknown' is an unclassified channel group, not the surrogate unknown member
+# (key -1), and always sorts last.
 CHANNEL_GROUPS = (
     "Direct",
     "Organic Search",

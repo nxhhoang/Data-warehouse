@@ -2,25 +2,62 @@
 
 import math
 
-# Categorical slots, fixed order (dataviz reference palette, light mode).
-# Colour follows the entity, never its rank: a channel keeps its colour
-# whatever the filter. 'Unknown' is neutral grey; channels without a slot
-# are folded into "Khác" by pages that colour by channel.
-SERIES = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100",
-          "#e87ba4", "#008300", "#6250d6", "#e34948"]
+# Categorical slots in a fixed order: the dataviz reference palette, which
+# passes the colour-blind and contrast checks in both modes. Dark is its own
+# set of steps, not an automatic flip. Keep in sync with chartCategoricalColors
+# in .streamlit/config.toml.
+#
+# A single-series chart sets no colour at all: Streamlit's Plotly theme gives
+# it slot 1 of the active mode. Only charts with several series read these.
+SERIES_LIGHT = ("#257de0", "#f47230", "#00b894", "#f2a600",
+                "#ee7fac", "#008a17", "#6a4ce2", "#ec4647")
+SERIES_DARK = ("#338ced", "#e76624", "#00a888", "#d28e05",
+               "#e24d8b", "#0aac23", "#9887ef", "#eb6263")
+# Mid grey readable on both surfaces (3.5:1 on white, 5.0:1 on #191919)
 NEUTRAL = "#8a8986"
-CHANNEL_COLORS = {
-    "Direct": SERIES[0],
-    "Organic Search": SERIES[1],
-    "Referral": SERIES[2],
-    "Paid Search": SERIES[3],
-    "Display": SERIES[4],
-    "Email": SERIES[5],
-    "Organic Social": SERIES[6],
-    "Paid Social": SERIES[7],
-    "Unknown": NEUTRAL,
+SURFACES = {"light": "#ffffff", "dark": "#191919"}
+
+# Colour follows the entity, never its rank: a channel keeps its slot whatever
+# the filter. The three largest channels take slots 1-3, the only slots that
+# stay distinguishable in a scatter where every pair can sit side by side.
+# Eight slots for nine named channels: Organic Social (absent from the
+# warehouse data) shares the neutral grey with Unknown.
+CHANNEL_SLOTS = {
+    "Organic Search": 0,
+    "Referral": 1,
+    "Direct": 2,
+    "Paid Search": 3,
+    "Email": 4,
+    "Affiliate": 5,
+    "Display": 6,
+    "Paid Social": 7,
 }
-PRIMARY = SERIES[0]
+
+
+def theme_mode() -> str:
+    """'dark' or 'light': the theme the viewer's browser is showing."""
+    try:
+        import streamlit as st
+
+        return "dark" if st.context.theme.type == "dark" else "light"
+    except Exception:  # bare mode (tests, scripts): no browser theme
+        return "light"
+
+
+def series() -> tuple[str, ...]:
+    """Categorical slots for the active theme."""
+    return SERIES_DARK if theme_mode() == "dark" else SERIES_LIGHT
+
+
+def surface() -> str:
+    """Chart surface of the active theme (used for the ring around marks)."""
+    return SURFACES[theme_mode()]
+
+
+def channel_colors(channels) -> dict:
+    """channel -> colour for the active theme; channels without a slot get NEUTRAL."""
+    slots = series()
+    return {c: slots[CHANNEL_SLOTS[c]] if c in CHANNEL_SLOTS else NEUTRAL for c in channels}
 
 
 def _vn(number: float, decimals: int) -> str:
@@ -29,14 +66,17 @@ def _vn(number: float, decimals: int) -> str:
     return text.replace(",", "_").replace(".", ",").replace("_", ".")
 
 
-def fmt_value(value: float, unit: str) -> str:
-    """Format a KPI value according to its dictionary ``unit``."""
+def fmt_value(value: float, unit: str, whole_usd: bool = False) -> str:
+    """Format a KPI value according to its dictionary ``unit``.
+
+    ``whole_usd`` drops the cents, for large amounts in narrow tiles and labels.
+    """
     if value is None or (isinstance(value, float) and math.isnan(value)):
         return "—"
     if unit == "%":
         return _vn(value * 100, 2) + "%"
     if unit.startswith("USD"):
-        return "$" + _vn(value, 2)
+        return "$" + _vn(value, 0 if whole_usd else 2)
     if float(value).is_integer():
         return _vn(value, 0)
     return _vn(value, 2)
@@ -57,8 +97,17 @@ def fmt_signed_usd(value: float) -> str:
     return ("+" if value > 0 else "−") + fmt_value(abs(value), "USD")
 
 
-def kpi_display_table(table, key_col: str, key_label: str, kpi_ids, extra=None):
-    """Copy of ``table`` with KPI columns formatted and renamed for st.dataframe.
+# Unit marker for a 0–1 share: drawn as a bar in tables instead of as text
+SHARE = "share"
+
+
+def kpi_display_table(table, key_col: str, key_label: str, kpi_ids, extra=None, labels=None):
+    """Copy of ``table`` with KPI columns renamed for :func:`show_table`.
+
+    Values stay numeric so a click on a column header sorts by value, not by
+    the text; :func:`show_table` formats them. Each KPI column's unit is kept
+    in ``.attrs["units"]`` (display name -> unit), which pandas carries through
+    insert, rename and column assignment.
 
     Parameters
     ----------
@@ -70,14 +119,38 @@ def kpi_display_table(table, key_col: str, key_label: str, kpi_ids, extra=None):
         KPI ids (dictionary) to show, in order.
     extra : dict, optional
         Other column -> display name, appended unformatted.
+    labels : dict, optional
+        KPI id -> display name replacing the dictionary name.
     """
     from src.dashboard import kpi
 
-    extra = extra or {}
+    extra, labels = extra or {}, labels or {}
+    names = {k: labels.get(k, kpi.label(k)) for k in kpi_ids}
     shown = table[[key_col, *kpi_ids, *extra]].copy()
-    for kpi_id in kpi_ids:
-        shown[kpi_id] = shown[kpi_id].map(lambda v, u=kpi.unit(kpi_id): fmt_value(v, u))
-    return shown.rename(columns={key_col: key_label, **{k: kpi.label(k) for k in kpi_ids}, **extra})
+    shown = shown.rename(columns={key_col: key_label, **names, **extra})
+    shown.attrs["units"] = {names[k]: SHARE if k == "revenue_share_total" else kpi.unit(k)
+                            for k in kpi_ids}
+    return shown
+
+
+def show_table(df, **kwargs):
+    """st.dataframe of ``df`` with Vietnamese number display that still sorts by value.
+
+    Columns listed in ``df.attrs["units"]`` are formatted with :func:`fmt_value`
+    (or with the callable given as their unit); :data:`SHARE` columns become
+    progress bars. Other keyword arguments go to st.dataframe.
+    """
+    import streamlit as st
+
+    units = {c: u for c, u in df.attrs.get("units", {}).items() if c in df.columns}
+    formats = {c: u if callable(u) else (lambda v, u=u: fmt_value(v, u))
+               for c, u in units.items() if u != SHARE}
+    config = {c: st.column_config.ProgressColumn(min_value=0.0, max_value=1.0, format="percent")
+              for c, u in units.items() if u == SHARE}
+    config.update(kwargs.pop("column_config", None) or {})
+    kwargs.setdefault("hide_index", True)
+    kwargs.setdefault("width", "stretch")
+    return st.dataframe(df.style.format(formats, na_rep="—"), column_config=config, **kwargs)
 
 
 def style_figure(fig, height: int = 360):

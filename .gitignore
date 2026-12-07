@@ -46,6 +46,16 @@ src/warehouse/logs/
 *.synctex.gz
 *.toc
 *.xdv
+# biber / biblatex
+*.bcf
+*.run.xml
+# beamer (slide)
+*.nav
+*.snm
+*.vrb
+# PDF thành phẩm (CI build lại; KHÔNG ignore *.pdf vì slide/images/ có PDF nền cần commit)
+report/main.pdf
+slide/main.pdf
 
 # ==== Heavy media (final copies go to Google Drive) ====
 media/*.mp4

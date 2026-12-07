@@ -9,8 +9,9 @@ from src.dashboard import kpi
 from src.dashboard.analysis import compare
 from src.dashboard.config import DIMENSIONS
 from src.dashboard.context import PageContext
-from src.dashboard.formatting import (PRIMARY, SERIES, fmt_delta, fmt_value,
-                                      kpi_display_table, style_figure)
+from src.dashboard.views.common import active_filters, data_gap_badge
+from src.dashboard.formatting import (fmt_delta, fmt_value,
+                                      kpi_display_table, series, show_table, style_figure)
 
 MIN_SESSIONS = 100
 DEFAULT_GROUPS = 5
@@ -35,7 +36,7 @@ def _render_groups(ctx: PageContext) -> None:
     bars = table.iloc[::-1]
     fig = px.bar(bars, x=rank_by, y=by, orientation="h",
                  text=bars[rank_by].map(lambda v: fmt_value(v, kpi.unit(rank_by))))
-    fig.update_traces(marker_color=PRIMARY, textposition="outside", cliponaxis=False,
+    fig.update_traces(textposition="outside", cliponaxis=False,
                       hovertemplate="%{y}: %{text}<extra></extra>")
     fig.update_layout(hovermode="closest")
     fig.update_xaxes(range=[0, bars[rank_by].max() * 1.18])  # room for value labels
@@ -48,10 +49,7 @@ def _render_groups(ctx: PageContext) -> None:
     shown = kpi_display_table(table, by, dim_label, compare.COMPARE_KPIS,
                               extra={"note": "Ghi chú"})
     shown.insert(0, "Hạng", table["rank"])
-    st.dataframe(shown, hide_index=True, width="stretch")
-    if table["small_sample"].any():
-        st.caption(f"Nhóm dưới {MIN_SESSIONS} phiên được xếp sau cùng: tỷ lệ của chúng "
-                   "dao động mạnh theo vài phiên.")
+    show_table(shown)
 
 
 def _period_input(label: str, default, key: str, bounds):
@@ -73,12 +71,8 @@ def _render_periods(ctx: PageContext) -> None:
         a = _period_input("Kỳ A", default_a, "cmp_period_a", bounds)
     with right:
         b = _period_input("Kỳ B", default_b, "cmp_period_b", bounds)
-    st.caption("Bộ lọc kênh, thiết bị, quốc gia, loại người dùng ở thanh bên áp dụng cho cả hai kỳ; "
-               "khoảng thời gian ở thanh bên được thay bằng Kỳ A và Kỳ B.")
 
-    notes = {kpi.data_gap_note(*a), kpi.data_gap_note(*b)} - {None}
-    for note in notes:
-        st.warning(note, icon=":material/info:")
+    data_gap_badge(a, b)
 
     table = compare.compare_periods(sessions, f, a, b)
     cols = st.columns(4)
@@ -92,8 +86,9 @@ def _render_periods(ctx: PageContext) -> None:
                           index=compare.COMPARE_KPIS.index("revenue_usd"),
                           format_func=kpi.label, key="cmp_period_kpi")
     daily = compare.aligned_daily(sessions, f, a, b, kpi_id)
+    slots = series()
     fig = px.line(daily, x="day", y="value", color="period",
-                  color_discrete_map={"Kỳ A": SERIES[1], "Kỳ B": SERIES[0]},
+                  color_discrete_map={"Kỳ A": slots[1], "Kỳ B": slots[0]},
                   custom_data=["date"])
     fig.update_traces(line=dict(width=2),
                       hovertemplate="%{customdata[0]|%d/%m/%Y}: %{y}<extra>%{fullData.name}</extra>")
@@ -109,6 +104,7 @@ def _render_periods(ctx: PageContext) -> None:
 def render(ctx: PageContext) -> None:
     """Draw the comparison page."""
     st.title("So sánh hiệu suất")
+    active_filters(ctx)
     if ctx.filtered.empty:
         st.warning("Không có phiên nào khớp bộ lọc hiện tại.")
         return

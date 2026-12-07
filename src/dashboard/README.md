@@ -70,7 +70,9 @@ shared filters remain available to every role.
 
 Choosing a new role opens that role's first visible page. The selected role
 is restored with the same value across Streamlit reruns, including a temporary
-`None` widget state during navigation. Definitions are centralized in
+`None` widget state during navigation. The sidebar groups the visible links under headings
+(`NAV_SECTIONS`: Phân tích, Theo dõi & kế hoạch, Kiểm chứng; Tổng quan has none) and
+hides a heading when the role sees none of its pages. Definitions are centralized in
 `src/dashboard/roles.py`, with tests in `tests/test_dashboard_roles.py` and
 `tests/test_dashboard_management_ui.py`.
 
@@ -84,10 +86,11 @@ is restored with the same value across Streamlit reruns, including a temporary
 | `mock.py` | Deterministic mock data with the same schema (92 days, 18 days without `add_to_cart`) |
 | `kpi.py` | Pure-pandas KPI formulas, mirroring `src/kpi/kpi_dictionary.yaml` |
 | `filters.py` | Feature 2: filter state, `apply_filters`, sidebar widgets |
-| `formatting.py` | Vietnamese number format, chart palette and styling |
+| `formatting.py` | Vietnamese number format, chart palette (light/dark slots, fixed colour per channel) and styling |
+| `../../.streamlit/config.toml` | Theme: Inter font, light and dark colours, chart palette. Read from the working directory, so run the app from the repository root |
 | `context.py` | `PageContext` handed to every page |
 | `analysis/` | Pure-pandas logic per feature (`compare.py`, `channel_quality.py`, `funnel.py`, `drilldown.py`, `segments.py`, `alerts.py`, `scenario.py`, `trace.py`), unit tested |
-| `views/overview.py` | Feature 1: executive overview |
+| `views/overview.py` | Feature 1: executive overview: KPI tiles with sparklines, trend and channel cards |
 | `views/compare.py` | Feature 3: groups side by side with ranking; two periods |
 | `views/channel_quality.py` | Feature 4: volume vs quality quadrants |
 | `views/funnel.py` | Feature 5: 6-step funnel, segments heatmap, product groups |
@@ -95,7 +98,7 @@ is restored with the same value across Streamlit reruns, including a temporary
 | `views/segments.py` | Feature 7: segment profiles against the average, two-dimension matrix |
 | `views/alerts.py` | Feature 8: threshold alerts, latest window vs the one before |
 | `views/scenario.py` | Feature 9: per-channel traffic / conversion what-if |
-| `views/trace.py` | Feature 10: definition, numerator/denominator, lineage, source sessions, warehouse check |
+| `views/trace.py` | Feature 10, two layers. Business (default): plain definition, calculation in words and as an equation with real numbers, included / excluded, KPI by channel, reconciliation badge. Technical (collapsed expander): dictionary formula and SQL, lineage, source sessions, warehouse check. Executive-facing text lives in `analysis/trace.py` and is tested to contain no SQL, event or table names |
 
 ## Rules
 
@@ -107,6 +110,12 @@ is restored with the same value across Streamlit reruns, including a temporary
 - Ratios are recomputed from numerators/denominators after filtering (`kpi.summarize`);
   never sum or average ratio columns.
 - KPI names, units and formulas shown to users come from `kpi_dictionary.yaml`.
+- Tables keep numeric values so a column header sorts by value: build them with
+  `formatting.kpi_display_table` (units in `.attrs["units"]`, share columns as `SHARE`)
+  and draw them with `formatting.show_table`, which formats numbers the Vietnamese way
+  and turns shares into progress bars. Each page calls `views/common.active_filters`
+  under its title, so the sidebar filters in force are always visible.
+- Status colours (alerts) always come with an icon and a label, never colour alone.
 - To change a feature: logic lives in `analysis/<feature>.py` (no Streamlit, unit tested in
   `tests/test_dashboard_analysis.py`), the page in `views/<feature>.py` with `render(ctx)`,
   registered in `app.py`. Links between pages go through `ctx.pages[url_path]`.
@@ -119,9 +128,10 @@ is restored with the same value across Streamlit reruns, including a temporary
   first seen before 2020-11-01 only appear as returning.
 - Two data gaps make orders and revenue fall for data reasons: 01–10/11/2020 (every
   purchase has transaction_id `(not set)`) and 26–31/01/2021 (232 of 282 purchases lack a
-  transaction_id and the source revenue nearly stops). 883 purchases with `(not set)` (USD
-  31,817) are excluded over the 92 days. `kpi.data_gap_note` returns the caption pages show
-  when a range touches a gap.
+  transaction_id and the source revenue nearly stops). Over the 92 days, 23 purchases have
+  a NULL transaction_id and 883 have `(not set)`, so 906 purchases worth USD 31,817 are
+  excluded by the valid-order rule. `kpi.data_gap_note` returns the caption pages show when
+  a range touches a gap.
 - In the obfuscated data the items viewed/added to cart and the items purchased are almost
   disjoint catalogues (4 of 427 viewed item_ids were sold), so the funnel has no
   per-product view → purchase rate.

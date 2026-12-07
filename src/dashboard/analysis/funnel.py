@@ -84,8 +84,9 @@ def step_rates_by(df: pd.DataFrame, by: str, min_sessions: int = 100) -> pd.Data
     Returns
     -------
     pandas.DataFrame
-        Index ``by``; columns ``view_sessions``, one column per transition
-        (step label) and ``conversion_rate``; sorted by view_sessions.
+        Index ``by``; columns ``view_sessions``, ``total_sessions``,
+        ``sessions_with_purchase``, one column per transition (step label)
+        and ``conversion_rate``; sorted by view_sessions.
     """
     rows = []
     for key, part in df.groupby(by, sort=False):
@@ -93,12 +94,16 @@ def step_rates_by(df: pd.DataFrame, by: str, min_sessions: int = 100) -> pd.Data
         if views < min_sessions:
             continue
         summary = kpi.summarize(part)
-        row = {by: key, "view_sessions": views}
+        totals = kpi.totals(part)
+        row = {by: key, "view_sessions": views,
+               "total_sessions": int(totals["sessions"]),
+               "sessions_with_purchase": int(totals["s_buy"])}
         row.update({s.label: summary[s.rate_kpi] for s in STEPS if s.rate_kpi})
         row["conversion_rate"] = summary["conversion_rate"]
         rows.append(row)
     if not rows:
-        return pd.DataFrame(columns=[by, "view_sessions"]).set_index(by)
+        return pd.DataFrame(columns=[by, "view_sessions", "total_sessions",
+                                     "sessions_with_purchase"]).set_index(by)
     out = pd.DataFrame(rows).set_index(by)
     return out.sort_values("view_sessions", ascending=False)
 

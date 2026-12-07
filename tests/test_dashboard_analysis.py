@@ -88,6 +88,20 @@ def test_step_rates_by_skips_small_segments():
     rates = funnel.step_rates_by(df, "channel_group", min_sessions=100)
     assert list(rates.index) == ["Direct"]
     assert rates.loc["Direct", "Thêm vào giỏ"] == pytest.approx(1.0)
+    assert rates.loc["Direct", "total_sessions"] == 120
+    assert rates.loc["Direct", "sessions_with_purchase"] == 0
+
+
+def test_step_rates_by_weighted_cr_matches_overall():
+    df = _frame(
+        *_sessions_with(10, has_view_item=1, has_purchase=1, channel_group="Direct"),
+        *_sessions_with(20, has_view_item=1, channel_group="Email"),
+    )
+    rates = funnel.step_rates_by(df, "channel_group", min_sessions=0)
+    weighted = rates["sessions_with_purchase"].sum() / rates["total_sessions"].sum()
+    assert rates["total_sessions"].sum() == 30
+    assert rates["sessions_with_purchase"].sum() == 10
+    assert weighted == pytest.approx(kpi.summarize(df)["conversion_rate"])
 
 
 def test_product_stage_table_ratio_only_checkout_to_purchase():
@@ -424,3 +438,36 @@ def test_verification_sql_applies_every_filter():
 def test_data_gap_note_lists_every_overlapping_gap():
     note = kpi.data_gap_note(pd.Timestamp("2020-11-01"), pd.Timestamp("2021-01-31"))
     assert "01–10/11/2020" in note and "26–31/01/2021" in note
+
+
+# Executives read the trace page's business layer: no SQL, event or table names
+TECHNICAL_TOKENS = ("SUM(", "COUNT", "NULLIF", "SELECT", "_", "transaction_id", "view_item",
+                    "add_to_cart", "first_visit", "fct", "core.")
+
+
+def _business_texts(kpi_id):
+    num_key, den_key, _ = trace.COMPONENTS[kpi_id]
+    lists = trace.scope(kpi_id)
+    labels = [trace.BASE[k][0] for k in (num_key, den_key) if k]
+    return [trace.DEFINITIONS[kpi_id], trace.calculation_words(kpi_id), *labels,
+            *lists["included"], *lists["excluded"], *lists["notes"]]
+
+
+@pytest.mark.parametrize("kpi_id", list(trace.COMPONENTS))
+def test_trace_business_layer_is_plain_language(kpi_id):
+    texts = _business_texts(kpi_id)
+    assert trace.DEFINITIONS[kpi_id] and trace.scope(kpi_id)["included"]
+    for text in texts:
+        assert not any(token in text for token in TECHNICAL_TOKENS), text
+
+
+def test_trace_scope_names_the_excluded_purchases_for_order_kpis():
+    for kpi_id in ("orders", "revenue_usd", "aov_usd", "conversion_rate"):
+        assert any("883" in line for line in trace.scope(kpi_id)["excluded"])
+    assert trace.scope("sessions")["excluded"] == []
+
+
+def test_trace_calculation_words():
+    assert trace.calculation_words("aov_usd") == "Doanh thu chia cho số đơn hàng."
+    assert trace.calculation_words("orders") == "Đếm trực tiếp: số đơn hàng."
+    assert trace.calculation_words("cart_abandonment_rate").startswith("100% trừ đi")

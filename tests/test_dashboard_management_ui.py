@@ -60,7 +60,7 @@ def test_filter_panel_starts_collapsed_and_keeps_functionality():
     assert len(filter_panels) == 1
     # Widgets must live inside the expander, not as siblings on st.sidebar.
     widget_types = {child.__class__.__name__ for child in filter_panels[0].children.values()}
-    assert {"Caption", "DateInput", "Radio", "Multiselect"} <= widget_types
+    assert {"DateInput", "Radio", "Multiselect"} <= widget_types
     labels = {child.label for child in filter_panels[0].children.values()
               if hasattr(child, "label")}
     assert {"Kênh", "Thiết bị", "Quốc gia", "Nguồn / medium", "Chiến dịch",

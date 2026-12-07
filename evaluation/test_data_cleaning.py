@@ -254,6 +254,11 @@ def part_c():
           FROM `{SRC}.events_*`
           WHERE _TABLE_SUFFIX BETWEEN '20201101' AND '20210131' AND event_name = 'purchase')
         SELECT COUNT(*) AS purchase_events,
+          COUNTIF(txn IS NULL) AS txn_null,
+          COUNTIF(TRIM(txn) = '(not set)') AS txn_not_set,
+          COUNTIF(TRIM(txn) = '<Other>') AS txn_other,
+          COUNTIF(TRIM(txn) = '(data deleted)') AS txn_data_deleted,
+          COUNTIF(TRIM(txn) = '') AS txn_empty,
           COUNTIF(txn IS NULL OR TRIM(txn) IN ('(not set)', '<Other>', '(data deleted)', '')) AS bad_txn,
           COUNTIF(NOT (txn IS NULL OR TRIM(txn) IN ('(not set)', '<Other>', '(data deleted)', ''))
                   AND (rev IS NULL OR rev <= 0)) AS bad_revenue,
@@ -278,7 +283,10 @@ def part_c():
          "rows": raw["raw_purchase_events"] - raw["raw_distinct_orders"]},
         {"step": "Valid orders (stg_valid_orders)", "rows": valid_orders},
     ]
-    ok = (src["bad_txn"] + src["bad_revenue"] == dropped
+    txn_parts = sum(src[k] for k in ("txn_null", "txn_not_set", "txn_other",
+                                     "txn_data_deleted", "txn_empty"))
+    ok = (txn_parts == src["bad_txn"]
+          and src["bad_txn"] + src["bad_revenue"] == dropped
           and src["purchase_events"] - dropped == raw["raw_purchase_events"]
           and raw["raw_distinct_orders"] == valid_orders)
     return {"source": src, "raw": raw, "funnel": funnel,

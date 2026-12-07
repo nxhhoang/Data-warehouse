@@ -9,7 +9,9 @@ from src.dashboard import kpi
 from src.dashboard.analysis import segments as seg
 from src.dashboard.config import DIMENSIONS
 from src.dashboard.context import PageContext
-from src.dashboard.formatting import SERIES, fmt_value, kpi_display_table, style_figure
+from src.dashboard.views.common import active_filters
+from src.dashboard.formatting import (SHARE, fmt_value, kpi_display_table, series, show_table,
+                                      style_figure)
 
 SEGMENT_DIMENSIONS = ("Thiết bị", "Châu lục", "Quốc gia", "Kênh", "Người dùng mới/cũ",
                       "Mức tương tác", "Loại trang vào")
@@ -36,8 +38,9 @@ def _render_profile(df) -> None:
                         var_name="measure", value_name="share")
     shares["measure"] = shares["measure"].map({"session_share": "Tỷ trọng phiên",
                                                "revenue_share_total": "Tỷ trọng doanh thu"})
+    slots = series()
     fig = px.bar(shares, x="share", y=by, color="measure", orientation="h", barmode="group",
-                 color_discrete_map={"Tỷ trọng phiên": SERIES[0], "Tỷ trọng doanh thu": SERIES[1]},
+                 color_discrete_map={"Tỷ trọng phiên": slots[0], "Tỷ trọng doanh thu": slots[1]},
                  category_orders={by: list(table[by])})
     fig.update_traces(hovertemplate="%{y}: %{x:.1%}<extra>%{fullData.name}</extra>")
     fig = style_figure(fig, height=80 + 46 * len(table))
@@ -55,18 +58,12 @@ def _render_profile(df) -> None:
                 f"gấp {_fmt_index(best['rps_index'])} mức trung bình.", icon=":material/insights:")
 
     shown = kpi_display_table(table, by, dim_label, seg.PROFILE_KPIS)
-    shown.insert(2, "Tỷ trọng phiên", table["session_share"].map(lambda v: fmt_value(v, "%")))
-    shown["Chỉ số CR (TB = 1)"] = table["cr_index"].map(_fmt_index)
-    shown["Chỉ số DT/phiên (TB = 1)"] = table["rps_index"].map(_fmt_index)
-    st.dataframe(shown, hide_index=True, width="stretch")
-    note = []
-    if by not in ORDERS and len(table) == TOP_SEGMENTS:
-        note.append(f"Hiển thị {TOP_SEGMENTS} phân khúc nhiều phiên nhất.")
-    if by == "user_type":
-        note.append("Người dùng mới = phiên chứa first_visit; người dùng đã ghé trước 01/11/2020 "
-                    "chỉ xuất hiện ở nhóm cũ.")
-    if note:
-        st.caption(" ".join(note))
+    shown.insert(2, "Tỷ trọng phiên", table["session_share"])
+    shown["Chỉ số CR (TB = 1)"] = table["cr_index"]
+    shown["Chỉ số DT/phiên (TB = 1)"] = table["rps_index"]
+    shown.attrs["units"].update({"Tỷ trọng phiên": SHARE, "Chỉ số CR (TB = 1)": _fmt_index,
+                                 "Chỉ số DT/phiên (TB = 1)": _fmt_index})
+    show_table(shown)
 
 
 def _render_cross(df) -> None:
@@ -93,13 +90,12 @@ def _render_cross(df) -> None:
     fig.update_xaxes(side="top")
     fig.update_layout(hovermode="closest")
     st.plotly_chart(style_figure(fig, height=90 + 44 * len(values)), width="stretch")
-    st.caption(f"Ô đậm hơn: {kpi.label(kpi_id).lower()} cao hơn. Ô trống: dưới {MIN_SESSIONS} phiên. "
-               "Mỗi chiều giữ tối đa 8 giá trị nhiều phiên nhất.")
 
 
 def render(ctx: PageContext) -> None:
     """Draw the segmentation page."""
     st.title("Phân khúc khách hàng")
+    active_filters(ctx)
     df = ctx.filtered
     if df.empty:
         st.warning("Không có phiên nào khớp bộ lọc hiện tại.")

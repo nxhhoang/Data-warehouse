@@ -19,7 +19,8 @@ from src.dashboard.config import Settings, get_settings  # noqa: E402
 from src.dashboard.context import PageContext  # noqa: E402
 from src.dashboard.data import load_products, load_sessions  # noqa: E402
 from src.dashboard.filters import render_sidebar  # noqa: E402
-from src.dashboard.roles import ROLE_LABELS, ROLE_OPTIONS, allowed_paths  # noqa: E402
+from src.dashboard.roles import (ROLE_LABELS, ROLE_OPTIONS, allowed_paths,  # noqa: E402
+                                 nav_sections)
 from src.dashboard.views import (alerts, channel_quality, compare, drilldown,  # noqa: E402
                                  funnel, overview, scenario, segments, trace)
 
@@ -72,21 +73,22 @@ def main() -> None:
         return st.Page(fn, title=title, url_path=url_path, **kwargs)
 
     registry = [
-        ("tong-quan", "Tổng quan", overview.render),
-        ("so-sanh", "So sánh hiệu suất", compare.render),
-        ("chat-luong-kenh", "Chất lượng kênh", channel_quality.render),
-        ("pheu", "Phễu chuyển đổi", funnel.render),
-        ("chi-tiet", "Phân tích chi tiết", drilldown.render),
-        ("phan-khuc", "Phân khúc khách hàng", segments.render),
-        ("canh-bao", "Cảnh báo theo ngưỡng", alerts.render),
-        ("mo-phong", "Mô phỏng kịch bản", scenario.render),
-        ("truy-vet", "Truy vết số liệu", trace.render),
+        ("tong-quan", "Tổng quan", overview.render, ":material/dashboard:"),
+        ("so-sanh", "So sánh hiệu suất", compare.render, ":material/compare_arrows:"),
+        ("chat-luong-kenh", "Chất lượng kênh", channel_quality.render, ":material/bubble_chart:"),
+        ("pheu", "Phễu chuyển đổi", funnel.render, ":material/filter_alt:"),
+        ("chi-tiet", "Phân tích chi tiết", drilldown.render, ":material/account_tree:"),
+        ("phan-khuc", "Phân khúc khách hàng", segments.render, ":material/groups:"),
+        ("canh-bao", "Cảnh báo theo ngưỡng", alerts.render, ":material/notifications_active:"),
+        ("mo-phong", "Mô phỏng kịch bản", scenario.render, ":material/tune:"),
+        ("truy-vet", "Truy vết số liệu", trace.render, ":material/manage_search:"),
     ]
+    icons = {path: icon for path, _, _, icon in registry}
     visible_paths = allowed_paths(role)
     ctx.pages = {
         path: page(lambda render=render: render(ctx), title, path,
                    default=(path == visible_paths[0]))
-        for path, title, render in registry if path in visible_paths
+        for path, title, render, _ in registry if path in visible_paths
     }
 
     # Switch to the selected role's home only when the role itself changes.
@@ -100,9 +102,12 @@ def main() -> None:
     st.session_state["_last_management_role"] = role
 
     st.sidebar.divider()
-    for path, title, _ in registry:
-        if path in visible_paths:
-            st.sidebar.page_link(ctx.pages[path], label=title)
+    titles = {path: title for path, title, _, _ in registry}
+    for heading, paths in nav_sections(role):
+        if heading:
+            st.sidebar.caption(f"**{heading}**")
+        for path in paths:
+            st.sidebar.page_link(ctx.pages[path], label=titles[path], icon=icons[path])
     st.navigation([ctx.pages[path] for path in visible_paths],
                   position="hidden").run()
 
