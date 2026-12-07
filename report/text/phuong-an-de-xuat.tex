@@ -102,14 +102,14 @@ Kiến trúc gồm năm tầng chính được tổ chức theo từng chức n�
 
     \item \textbf{Tầng kho dữ liệu:} Dữ liệu JSONL được nạp vào BigQuery Sandbox, sau đó dbt dựng staging và mô hình sao gồm 4 bảng fact dùng chung 8 bảng dimension. Ba view staging làm phẳng tham số và mặt hàng, tách phiên và chọn giao dịch hợp lệ. Bốn bảng marts là \texttt{fct\_daily\_ecommerce}, \texttt{fct\_product\_performance}, \texttt{fct\_event\_counts} và \texttt{fct\_product\_channel\_daily}; chúng cung cấp các số đo phục vụ phân tích. Ba KPI view phục vụ xuất CSV/Looker Studio và đối chiếu số liệu. Sandbox được giữ trong giới hạn miễn phí và không yêu cầu bucket trung gian hoặc streaming inserts.
 
-    \item \textbf{Tầng phân tích và ứng dụng:} Dashboard Streamlit nạp frame phiên từ \texttt{core.fct\_sessions} cùng các conformed dimensions và frame sản phẩm từ \texttt{marts.fct\_product\_channel\_daily} cùng dimensions, sau đó tính KPI bằng pandas. Ba \texttt{kpi.v\_kpi\_*} không phải nguồn truy vấn trực tiếp của Streamlit. Dashboard cung cấp các chỉ số như số lượng sự kiện, số người dùng, số phiên, giao dịch, doanh thu và hiệu suất sản phẩm. Người dùng có thể theo dõi xu hướng theo thời gian và so sánh kết quả giữa các nhóm thiết bị, khu vực địa lý hoặc nguồn truy cập. Những thông tin này tạo cơ sở cho việc đánh giá hoạt động và hỗ trợ ra quyết định dựa trên dữ liệu.
+    \item \textbf{Tầng phân tích và ứng dụng:} Dashboard Streamlit nạp các frame phiên từ \texttt{core.fct\_sessions} cùng các conformed dimensions và các frame sản phẩm lấy từ \texttt{marts.fct\_product\_channel\_daily} cùng dimensions, sau đó tính KPI bằng pandas. Ba \texttt{kpi.v\_kpi\_*} không phải nguồn truy vấn trực tiếp của Streamlit. Dashboard cung cấp các chỉ số như số lượng sự kiện, số người dùng, số phiên, giao dịch, doanh thu và hiệu suất sản phẩm. Người dùng có thể theo dõi xu hướng theo thời gian và so sánh kết quả giữa các nhóm thiết bị, khu vực địa lý hoặc nguồn truy cập. Những thông tin này tạo cơ sở cho việc đánh giá hoạt động và hỗ trợ ra quyết định dựa trên dữ liệu.
 \end{enumerate}
 
 Luồng dữ liệu của bounded replay:
 \[
 \text{Nguồn}
 \rightarrow \text{Publisher/Emulator}
-\rightarrow \text{Collector/snapshot}
+% \rightarrow \text{Collector/snapshot}
 \rightarrow \text{DirectRunner}
 \rightarrow \text{Kho dữ liệu}
 \rightarrow \text{Dashboard/DSS}.

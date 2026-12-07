@@ -192,9 +192,10 @@ Doanh thu đơn (USD) & -- & 308.830 & 308.830 & 308.830 & 308.830 \\
 Doanh thu item (USD) & -- & -- & 308.751 & 308.751 & -- \\
 \end{xltabular}
 
-Có 12 khóa chính logic trên bốn bảng fact và tám bảng dimension, cùng một khóa nghiệp vụ bổ sung là \texttt{user\_pseudo\_id} của \texttt{dim\_user}; tổng cộng 13 phép kiểm tra đều cho kết quả duy nhất và không NULL. Khi kiểm tra 24 quan hệ khóa ngoại giữa fact và dimension thông qua phép nối trực tiếp, hệ thống không ghi nhận bất kỳ bản ghi mồ côi nào. Trong các quan hệ đã kiểm tra, chỉ \texttt{fct\_item\_events.product\_key} có dòng trỏ tới khóa dự phòng $-1$: 4.806/3.823.016 dòng (0,126\%) được gán về sản phẩm Unknown do dữ liệu nguồn thiếu mã \texttt{item\_id} hợp lệ.\medskip
 
-Bên cạnh đó, cả năm kịch bản kiểm thử của dbt đều vượt qua trên kho dữ liệu, bao gồm: kiểm tra toàn bộ khóa ngoại trên bốn bảng fact không chứa giá trị NULL; đối soát tổng số đơn hàng và doanh thu giữa \texttt{fct\_sessions} với \texttt{stg\_valid\_orders}; đối chiếu số lượng và doanh thu cấp mặt hàng của từng đơn giữa \texttt{stg\_ga4\_items} với \texttt{fct\_purchase\_items}; kịch bản tiếp theo kiểm chứng sự tương đồng toàn bộ số đo giữa \texttt{fct\_product\_channel\_daily} và \texttt{fct\_product\_performance}; cuối cùng là đối soát tổng số phiên, số đơn và doanh thu từ mart \texttt{fct\_daily\_ecommerce} với truy vấn trực tiếp trên dữ liệu thô (raw) với sai số không vượt quá 0,01~USD. Thời gian thực thi thực tế do dbt ghi nhận là 13,05 giây, trong khi tổng thời gian bao bọc (wall-clock) là 24,92 giây do bao gồm chi phí khởi tạo kết nối và điều phối tiến trình bên ngoài dbt.
+Cả 13 phép kiểm tra khóa (gồm 12 khóa chính logic của bốn bảng fact, tám bảng dimension và khóa nghiệp vụ \texttt{dim\_user.user\_pseudo\_id}) đều đảm bảo tính duy nhất và không NULL. Kiểm tra 24 quan hệ khóa ngoại không phát hiện bản ghi mồ côi; chỉ có 4.806/3.823.016 dòng (0,126\%) tại \texttt{fct\_item\_events.product\_key} trỏ về khóa dự phòng $-1$ (Unknown) do thiếu mã \texttt{item\_id} hợp lệ từ nguồn.\medskip
+
+Ngoài ra, toàn bộ năm kịch bản kiểm thử của dbt đều đạt yêu cầu: (1) khóa ngoại trên bốn bảng fact không chứa NULL; (2) tổng đơn hàng và doanh thu khớp giữa \texttt{fct\_sessions} với \texttt{stg\_valid\_orders}; (3) số lượng và doanh thu cấp mặt hàng trùng khớp giữa \texttt{stg\_ga4\_items} với \texttt{fct\_purchase\_items}; (4) đồng nhất số đo giữa \texttt{fct\_product\_channel\_daily} và \texttt{fct\_product\_performance}; và (5) tổng phiên, đơn hàng, doanh thu trên \texttt{fct\_daily\_ecommerce} khớp với tầng raw (sai số $\le 0,01$~USD). Thời gian thực thi của dbt là 13,05 giây trong tổng số 24,92 giây wall-clock (bao gồm chi phí kết nối và điều phối).
 
 \subsubsection{Unknown member và ngoại lai}
 
@@ -223,11 +224,11 @@ Thiết bị có giá trị \texttt{'Unknown'} & 0 & 0\% \\
 Trang vào dùng khóa dự phòng \texttt{-1} & 0 & 0\% \\
 \end{xltabular}
 
-Ngoài các thống kê trên, 118.464 phiên (32,89\%) dùng nguồn cấp người dùng khi không có nguồn phiên; đây là cơ chế attribution, không phải giá trị Unknown. Có 4.806/3.823.016 dòng item event (0,126\%) được gán \texttt{product\_key = -1} do dữ liệu nguồn thiếu mã sản phẩm hợp lệ.
+Ngoài các thống kê trên, 118.464 phiên (32,89\%) dùng nguồn cấp người dùng khi không có nguồn phiên; đây là cơ chế attribution, không phải giá trị Unknown. Có 4.806/3.823.016 dòng item event (0,126\%) được gán \texttt{product\_key = -1} do dữ liệu nguồn thiếu mã sản phẩm hợp lệ. \medskip
 
-Cần phân biệt ba khái niệm: khóa dự phòng \texttt{-1} là Unknown member kỹ thuật; chuỗi \texttt{'Unknown'} là giá trị thuộc tính sau chuẩn hóa và có thể mang một khóa băm riêng; \texttt{channel\_group = 'Unknown'} là nhóm kênh chưa phân loại, không đồng nhất với khóa \texttt{-1}.
+Cần phân biệt ba khái niệm: khóa dự phòng \texttt{-1} là Unknown member kỹ thuật; chuỗi \texttt{'Unknown'} là giá trị thuộc tính sau chuẩn hóa và có thể mang một khóa băm riêng; \texttt{channel\_group = 'Unknown'} là nhóm kênh chưa phân loại, không đồng nhất với khóa \texttt{-1}. \medskip
 
-Ngoại lai được xác định bằng ngưỡng IQR 1,5 và $|z|>3$. Chính sách hiện tại giữ nguyên ngoại lai vì chúng là giao dịch hoặc phiên hợp lệ; chỉ giá trị doanh thu không dương và purchase thiếu mã giao dịch bị loại.
+Ngoại lai được xác định bằng ngưỡng IQR 1,5 và $|z|>3$. Chính sách hiện tại giữ nguyên ngoại lai vì chúng là giao dịch hoặc phiên hợp lệ; chỉ giá trị doanh thu không dương và purchase thiếu mã giao dịch bị loại. \medskip
 
 \begin{xltabular}{\textwidth}{>{\raggedright\arraybackslash}p{4.2cm} >{\raggedleft\arraybackslash}r >{\raggedleft\arraybackslash}r >{\raggedleft\arraybackslash}r >{\raggedleft\arraybackslash}r >{\raggedleft\arraybackslash}r >{\raggedleft\arraybackslash}X}
 \caption{Thống kê ngoại lai theo đại lượng}
@@ -467,7 +468,7 @@ TC3.4 & Ngày bất thường do kinh doanh hay dữ liệu & 11 ngày 0 đơn �
 TC3.5 & Con số CR lấy từ đâu & CR 294/20.346 = 1,445\%; tử và mẫu trên UI trùng với SQL Core cùng bộ lọc. \\
 \end{xltabular}
 
-Lưu ý phạm vi: TC3.1 và TC3.2 chỉ dùng 74 ngày có \texttt{add\_to\_cart}, trong khi TC1.1 dùng đủ 92 ngày. Vì vậy không so trực tiếp CR theo thiết bị của TC3.2 với CR toàn kỳ của TC1.1. \texttt{view\_sessions} là mẫu số của add-to-cart rate, không phải mẫu số của CR; weighted average phải dùng tổng \texttt{sessions\_with\_purchase} chia tổng \texttt{total\_sessions} trên cùng tập ngày.
+Lưu ý phạm vi: TC3.1 và TC3.2 chỉ dùng 74 ngày có \texttt{add\_to\_cart}, trong khi TC1.1 dùng đủ 92 ngày. Vì vậy không so trực tiếp CR theo thiết bị của TC3.2 với CR toàn kỳ của TC1.1. \texttt{view\_sessions} là mẫu số của add-to-cart rate, không phải mẫu số của CR; weighted average phải dùng tổng \texttt{sessions\_with\_purchase} chia tổng \texttt{total\_sessions} trên cùng tập ngày. \medskip
 
 Tỷ lệ 100,01\% ở bước shipping xuất hiện vì phễu đếm theo cờ phiên, không theo thứ tự hành vi: có 8.565 phiên có \texttt{add\_shipping\_info} nhưng chỉ 8.564 phiên có \texttt{begin\_checkout}. Đây là hiện tượng của dữ liệu, không phải lỗi làm tròn.
 
