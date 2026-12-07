@@ -41,7 +41,8 @@ def _quality_notes(ctx: PageContext, kpi_id: str) -> list[str]:
     if kpi_id in ("orders", "revenue_usd", "aov_usd", "conversion_rate"):
         notes.append("Giao dịch hợp lệ: purchase có transaction_id khác NULL/'(not set)', doanh "
                      "thu > 0, khử trùng theo (user_pseudo_id, transaction_id). Quy tắc này loại "
-                     "883 purchase có transaction_id '(not set)' (31.817 USD) trong 92 ngày.")
+                     "906 purchase có transaction_id NULL hoặc placeholder, gồm 23 NULL và 883 "
+                     "'(not set)' (31.817 USD) trong 92 ngày.")
     return notes
 
 

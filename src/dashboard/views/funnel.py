@@ -134,7 +134,9 @@ def render(ctx: PageContext) -> None:
         st.warning("Không có phiên xem sản phẩm nào khớp bộ lọc hiện tại.")
         return
     st.caption("Mỗi bước đếm số phiên có sự kiện đó, không yêu cầu đúng thứ tự: dữ liệu chỉ có "
-               "cờ theo phiên, và một số phiên mua hàng không ghi nhận add_to_cart.")
+               "cờ theo phiên, và một số phiên mua hàng không ghi nhận add_to_cart. Tỷ lệ chuyển "
+               "bước là tỷ số giữa hai số đếm cờ phiên, không phải xác suất có điều kiện; tử số "
+               "có thể lớn hơn mẫu số nếu một phiên có bước sau nhưng không ghi nhận bước trước.")
 
     overall, segments, products = st.tabs(["Phễu tổng", "Theo phân khúc", "Theo nhóm sản phẩm"])
     with overall:

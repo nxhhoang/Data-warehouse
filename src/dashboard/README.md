@@ -119,9 +119,10 @@ is restored with the same value across Streamlit reruns, including a temporary
   first seen before 2020-11-01 only appear as returning.
 - Two data gaps make orders and revenue fall for data reasons: 01–10/11/2020 (every
   purchase has transaction_id `(not set)`) and 26–31/01/2021 (232 of 282 purchases lack a
-  transaction_id and the source revenue nearly stops). 883 purchases with `(not set)` (USD
-  31,817) are excluded over the 92 days. `kpi.data_gap_note` returns the caption pages show
-  when a range touches a gap.
+  transaction_id and the source revenue nearly stops). Over the 92 days, 23 purchases have
+  a NULL transaction_id and 883 have `(not set)`, so 906 purchases worth USD 31,817 are
+  excluded by the valid-order rule. `kpi.data_gap_note` returns the caption pages show when
+  a range touches a gap.
 - In the obfuscated data the items viewed/added to cart and the items purchased are almost
   disjoint catalogues (4 of 427 viewed item_ids were sold), so the funnel has no
   per-product view → purchase rate.
