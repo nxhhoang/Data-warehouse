@@ -141,6 +141,28 @@ Staging khử trùng cùng user và transaction & $-320$ \\
 Đơn hợp lệ cuối cùng & 4.466 \\
 \end{xltabular}
 
+\begin{xltabular}{\textwidth}{>{\raggedright\arraybackslash}p{6.5cm} >{\raggedleft\arraybackslash}X}
+\caption{Phân rã purchase bị loại theo mã giao dịch}
+\label{tab:tmp-eval-purchase-txn-breakdown} \\
+\hline
+\textbf{Điều kiện} & \textbf{Số purchase} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Điều kiện} & \textbf{Số purchase} \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+\texttt{transaction\_id} NULL & 23 \\
+\texttt{transaction\_id = '(not set)'} & 883 \\
+Các placeholder khác & 0 \\
+\textbf{Tổng purchase bị loại} & \textbf{906} \\
+Doanh thu bị loại & 31.817 USD \\
+\end{xltabular}
+
 Tỷ lệ purchase bị loại theo quality rule là 15,9\%; tỷ lệ bản trùng được loại ở staging là 6,7\% trên số purchase vào raw. Không có purchase nào bị loại vì doanh thu NULL hoặc không dương khi đã có mã giao dịch hợp lệ.
 
 \subsubsection{Đối soát tầng và khóa}
@@ -170,16 +192,17 @@ Doanh thu đơn (USD) & -- & 308.830 & 308.830 & 308.830 & 308.830 \\
 Doanh thu item (USD) & -- & -- & 308.751 & 308.751 & -- \\
 \end{xltabular}
 
-Có 12 khóa chính logic trên bốn bảng fact và tám bảng dimension, cùng một khóa nghiệp vụ bổ sung là \texttt{user\_pseudo\_id} của \texttt{dim\_user}; tổng cộng 13 phép kiểm tra đều cho kết quả duy nhất và không NULL. Khi kiểm tra 24 quan hệ khóa ngoại giữa fact và dimension thông qua phép nối trực tiếp, hệ thống không ghi nhận bất kỳ bản ghi mồ côi nào. Trường hợp duy nhất ánh xạ về giá trị mặc định là cột \texttt{fct\_item\_events.product\_key} với 4.806/3.823.016 dòng (0,126\%) được gán về sản phẩm Unknown do dữ liệu nguồn thiếu mã \texttt{item\_id} hợp lệ.\medskip
 
-Bên cạnh đó, cả năm kịch bản kiểm thử của dbt đều vượt qua trên kho dữ liệu, bao gồm: kiểm tra toàn bộ khóa ngoại trên bốn bảng fact không chứa giá trị NULL; đối soát tổng số đơn hàng và doanh thu giữa \texttt{fct\_sessions} với \texttt{stg\_valid\_orders}; đối chiếu số lượng và doanh thu cấp mặt hàng của từng đơn giữa \texttt{stg\_ga4\_items} với \texttt{fct\_purchase\_items}; kịch bản tiếp theo kiểm chứng sự tương đồng toàn bộ số đo giữa \texttt{fct\_product\_channel\_daily} và \texttt{fct\_product\_performance}; cuối cùng là đối soát tổng số phiên, số đơn và doanh thu từ mart \texttt{fct\_daily\_ecommerce} với truy vấn trực tiếp trên dữ liệu thô (raw) với sai số không vượt quá 0,01~USD. Thời gian thực thi thực tế do dbt ghi nhận là 13,05 giây, trong khi tổng thời gian bao bọc (wall-clock) là 24,92 giây do bao gồm chi phí khởi tạo kết nối và điều phối tiến trình bên ngoài dbt.
+Cả 13 phép kiểm tra khóa (gồm 12 khóa chính logic của bốn bảng fact, tám bảng dimension và khóa nghiệp vụ \texttt{dim\_user.user\_pseudo\_id}) đều đảm bảo tính duy nhất và không NULL. Kiểm tra 24 quan hệ khóa ngoại không phát hiện bản ghi mồ côi; chỉ có 4.806/3.823.016 dòng (0,126\%) tại \texttt{fct\_item\_events.product\_key} trỏ về khóa dự phòng $-1$ (Unknown) do thiếu mã \texttt{item\_id} hợp lệ từ nguồn.\medskip
+
+Ngoài ra, toàn bộ năm kịch bản kiểm thử của dbt đều đạt yêu cầu: (1) khóa ngoại trên bốn bảng fact không chứa NULL; (2) tổng đơn hàng và doanh thu khớp giữa \texttt{fct\_sessions} với \texttt{stg\_valid\_orders}; (3) số lượng và doanh thu cấp mặt hàng trùng khớp giữa \texttt{stg\_ga4\_items} với \texttt{fct\_purchase\_items}; (4) đồng nhất số đo giữa \texttt{fct\_product\_channel\_daily} và \texttt{fct\_product\_performance}; và (5) tổng phiên, đơn hàng, doanh thu trên \texttt{fct\_daily\_ecommerce} khớp với tầng raw (sai số $\le 0,01$~USD). Thời gian thực thi của dbt là 13,05 giây trong tổng số 24,92 giây wall-clock (bao gồm chi phí kết nối và điều phối).
 
 \subsubsection{Unknown member và ngoại lai}
 
-Bảng sau cho thấy mức độ ánh xạ Unknown trong kho.
+Bảng sau phân biệt các giá trị Unknown/Unassigned trên 360.129 phiên.
 
 \begin{xltabular}{\textwidth}{>{\raggedright\arraybackslash}p{6.0cm} >{\raggedleft\arraybackslash}r >{\raggedleft\arraybackslash}X}
-\caption{Ánh xạ Unknown member trên 360.129 phiên}
+\caption{Các giá trị Unknown/Unassigned trên 360.129 phiên}
 \label{tab:tmp-eval-unknown} \\
 \hline
 \textbf{Thuộc tính} & \textbf{Số phiên} & \textbf{Tỷ lệ} \\
@@ -193,18 +216,19 @@ Bảng sau cho thấy mức độ ánh xạ Unknown trong kho.
 \endfoot
 \hline
 \endlastfoot
-Kênh Unknown & 36.261 & 10,07\% \\
-Source Unknown & 78.160 & 21,70\% \\
-Gán nguồn theo cấp người dùng & 118.464 & 32,89\% \\
-Quốc gia Unknown & 2.882 & 0,80\% \\
-Thành phố Unknown & 149.532 & 41,52\% \\
-Thiết bị Unknown & 0 & 0\% \\
-Trang vào Unknown & 0 & 0\% \\
+Kênh chưa phân loại (\texttt{channel\_group = 'Unknown'}) & 36.261 & 10,07\% \\
+Nguồn có giá trị \texttt{'Unknown'} & 78.160 & 21,70\% \\
+Quốc gia có giá trị \texttt{'Unknown'} & 2.882 & 0,80\% \\
+Thành phố có giá trị \texttt{'Unknown'} & 149.532 & 41,52\% \\
+Thiết bị có giá trị \texttt{'Unknown'} & 0 & 0\% \\
+Trang vào dùng khóa dự phòng \texttt{-1} & 0 & 0\% \\
 \end{xltabular}
 
-Ngoài các thống kê theo phiên, có 4.806/3.823.016 dòng item event (0,126\%) được gán \texttt{product\_key = -1} do dữ liệu nguồn thiếu mã sản phẩm hợp lệ.
+Ngoài các thống kê trên, 118.464 phiên (32,89\%) dùng nguồn cấp người dùng khi không có nguồn phiên; đây là cơ chế attribution, không phải giá trị Unknown. Có 4.806/3.823.016 dòng item event (0,126\%) được gán \texttt{product\_key = -1} do dữ liệu nguồn thiếu mã sản phẩm hợp lệ. \medskip
 
-Ngoại lai được xác định bằng ngưỡng IQR 1,5 và $|z|>3$. Chính sách hiện tại giữ nguyên ngoại lai vì chúng là giao dịch hoặc phiên hợp lệ; chỉ giá trị doanh thu không dương và purchase thiếu mã giao dịch bị loại.
+Cần phân biệt ba khái niệm: khóa dự phòng \texttt{-1} là Unknown member kỹ thuật; chuỗi \texttt{'Unknown'} là giá trị thuộc tính sau chuẩn hóa và có thể mang một khóa băm riêng; \texttt{channel\_group = 'Unknown'} là nhóm kênh chưa phân loại, không đồng nhất với khóa \texttt{-1}. \medskip
+
+Ngoại lai được xác định bằng ngưỡng IQR 1,5 và $|z|>3$. Chính sách hiện tại giữ nguyên ngoại lai vì chúng là giao dịch hoặc phiên hợp lệ; chỉ giá trị doanh thu không dương và purchase thiếu mã giao dịch bị loại. \medskip
 
 \begin{xltabular}{\textwidth}{>{\raggedright\arraybackslash}p{4.2cm} >{\raggedleft\arraybackslash}r >{\raggedleft\arraybackslash}r >{\raggedleft\arraybackslash}r >{\raggedleft\arraybackslash}r >{\raggedleft\arraybackslash}r >{\raggedleft\arraybackslash}X}
 \caption{Thống kê ngoại lai theo đại lượng}
@@ -230,7 +254,7 @@ Số event mỗi phiên & 360.129 & 5 & 125 & 1.007 & 50.521 & 5.760 \\
 
 \subsubsection{Tốc độ và độ ổn định của pipeline}
 
-Replay 92 ngày chạy tuần tự theo từng ngày. Trong 91 ngày có log thời gian đầy đủ, tổng thời gian là 12.101 giây (3,36 giờ) cho 4.264.312 event; ngày 01/11/2020 chỉ được xác nhận qua checkpoint và metadata vì log timing không còn đầy đủ.
+Bounded replay 92 ngày chạy tuần tự theo từng ngày. Trong 91 ngày có log thời gian đầy đủ, tổng thời gian là 12.101 giây (3,36 giờ) cho 4.264.312 event; ngày 01/11/2020 chỉ được xác nhận qua checkpoint và metadata vì log timing không còn đầy đủ.
 
 \begin{xltabular}{\textwidth}{>{\raggedright\arraybackslash}p{6.0cm} >{\raggedleft\arraybackslash}X}
 \caption{Hiệu năng replay theo ngày}
@@ -381,7 +405,7 @@ Cùng bộ Q1--Q3 được chạy trên bốn cửa sổ: 1 ngày, 7 ngày, 31 n
 92 ngày & 1.055,4 & 8,2 & 2,0 & 11,2 & 5,08 \\
 \end{xltabular}
 
-Raw tăng tuyến tính theo số ngày và vượt guard 128 MiB từ cửa sổ 31 ngày. Core, Mart và KPI view không đổi theo cửa sổ vì các bảng chưa partition, nên luôn quét cả bảng. Với 92 ngày, các bảng vẫn nhỏ (tối đa 22 MiB) nên độ trễ giữ khoảng 1,4--2,3 giây. Khi dữ liệu lớn hơn nhiều, cần bật partition theo ngày khi có billing. \medskip
+Raw tăng tuyến tính theo số ngày và vượt guard 128 MiB từ cửa sổ 31 ngày. Core, Mart và KPI view không đổi theo cửa sổ vì các bảng chưa partition, nên luôn quét cả bảng. Với 92 ngày, các bảng vẫn nhỏ (tối đa 22 MiB) nên độ trễ giữ khoảng 1,4--2,3 giây. Khi dữ liệu lớn hơn, có thể bật partition theo ngày sau khi cấu hình thời hạn phân vùng phù hợp với dữ liệu lịch sử; Sandbox hỗ trợ partitioned tables nhưng partition quá hạn có thể bị xóa theo chính sách 60 ngày. \medskip
 
 Trên dashboard, khung dữ liệu gồm 360.129 phiên (145,2 MiB) và 314.487 dòng sản phẩm (67,6 MiB).
 
@@ -444,7 +468,9 @@ TC3.4 & Ngày bất thường do kinh doanh hay dữ liệu & 11 ngày 0 đơn �
 TC3.5 & Con số CR lấy từ đâu & CR 294/20.346 = 1,445\%; tử và mẫu trên UI trùng với SQL Core cùng bộ lọc. \\
 \end{xltabular}
 
-Tỷ lệ 100,01\% ở bước shipping xuất hiện vì phễu đếm theo cờ phiên, không theo thứ tự hành vi; có một phiên có \texttt{add\_shipping\_info} nhưng không có \texttt{begin\_checkout}. Đây là hiện tượng của dữ liệu, không phải lỗi làm tròn.
+Lưu ý phạm vi: TC3.1 và TC3.2 chỉ dùng 74 ngày có \texttt{add\_to\_cart}, trong khi TC1.1 dùng đủ 92 ngày. Vì vậy không so trực tiếp CR theo thiết bị của TC3.2 với CR toàn kỳ của TC1.1. \texttt{view\_sessions} là mẫu số của add-to-cart rate, không phải mẫu số của CR; weighted average phải dùng tổng \texttt{sessions\_with\_purchase} chia tổng \texttt{total\_sessions} trên cùng tập ngày. \medskip
+
+Tỷ lệ 100,01\% ở bước shipping xuất hiện vì phễu đếm theo cờ phiên, không theo thứ tự hành vi: có 8.565 phiên có \texttt{add\_shipping\_info} nhưng chỉ 8.564 phiên có \texttt{begin\_checkout}. Đây là hiện tượng của dữ liệu, không phải lỗi làm tròn.
 
 \subsubsection{Tương tác và trực quan hóa}
 
@@ -516,7 +542,7 @@ Với thang Đạt = 1 và Một phần = 0,5, mức độ hoàn thành là
 
 \hspace{0.5cm} \textbf{Dữ liệu.} Bộ GA4 obfuscated không có chi phí quảng cáo, hiển thị hay click, nên không tính được ROAS, CPA, CAC hay CPC. Hai khoảng 01--10/11/2020 và 26--31/01/2021 gần như không có giao dịch hợp lệ trong nguồn. 906 purchase với 31.817 USD bị loại vì thiếu mã giao dịch hợp lệ.\medskip
 
-\textbf{Hạ tầng.} Pub/Sub Emulator và DirectRunner chạy cục bộ theo lô ngày, không phải Cloud Pub/Sub hay Dataflow. Kết quả không chứng minh exactly-once, độ trễ streaming thật hay hiệu năng của hạ tầng cloud. Sandbox có thể tự xóa bảng sau thời gian hết hạn và chưa hỗ trợ partition \parencite{bigquery-sandbox}. \medskip
+\textbf{Hạ tầng.} Pub/Sub Emulator và DirectRunner chạy cục bộ theo lô ngày, không phải Cloud Pub/Sub hay Dataflow. Kết quả không chứng minh exactly-once, độ trễ streaming thật hay hiệu năng của hạ tầng cloud. Sandbox hỗ trợ partitioned tables, nhưng tables/partitions tự hết hạn sau 60 ngày; partition của dữ liệu lịch sử năm 2020 có thể hết hạn ngay khi nạp nếu giữ thời hạn mặc định. Dự án tắt partition trong đợt thử nghiệm và sẽ cấu hình expiration phù hợp khi bật lại \parencite{bigquery-sandbox}. \medskip
 
 \textbf{Vận hành.} Giám sát tài nguyên dựa trên \texttt{/proc} chỉ hoạt động đúng trên Linux; trên macOS không đo được RAM và không dừng được tiến trình đã đăng ký, dẫn đến các sự cố emulator mồ côi. Retry trong code không tự khắc phục lỗi hạ tầng. Kho dùng full refresh, mỗi lần quét khoảng 20,5 GiB vì staging là view; chưa có incremental load hay lập lịch tự động. \medskip
 

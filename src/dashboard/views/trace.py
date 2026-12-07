@@ -35,6 +35,21 @@ def _filter_summary(ctx: PageContext) -> str:
 def _part_value(label: str, value) -> str:
     return fmt_value(value, "USD" if "USD" in label else "x", whole_usd=True)
 
+def _quality_notes(ctx: PageContext, kpi_id: str) -> list[str]:
+    notes = list(kpi.kpi_dictionary()[kpi_id].get("caveats", []))
+    order_note = kpi.data_gap_note(ctx.filters.start, ctx.filters.end)
+    if order_note and kpi_id in kpi.ORDER_KPIS:
+        notes.append(order_note)
+    if kpi_id in kpi.CART_DEPENDENT and not any("18/92" in n for n in notes):
+        notes.append("add_to_cart vắng mặt trong 18/92 ngày; tỷ lệ phụ thuộc giỏ hàng bị méo "
+                     "nếu khoảng thời gian có các ngày đó.")
+    if kpi_id in ("orders", "revenue_usd", "aov_usd", "conversion_rate"):
+        notes.append("Giao dịch hợp lệ: purchase có transaction_id khác NULL/'(not set)', doanh "
+                     "thu > 0, khử trùng theo (user_pseudo_id, transaction_id). Quy tắc này loại "
+                     "906 purchase có transaction_id NULL hoặc placeholder, gồm 23 NULL và 883 "
+                     "'(not set)' (31.817 USD) trong 92 ngày.")
+    return notes
+
 
 def _check_key(ctx: PageContext, kpi_id: str) -> tuple:
     return kpi_id, repr(ctx.filters)

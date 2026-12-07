@@ -266,20 +266,28 @@ def s3(sessions, products, full):
          {"app": tab.to_dict("records"), "sql_rates": sql_rates})
 
     by_dev = funnel.step_rates_by(df, "device_category")
+    all_dev = funnel.step_rates_by(df, "device_category", min_sessions=0)
     sqld, _ = c.query(f"""
         SELECT device_category, SUM(sessions_with_view_item) v, SUM(sessions_with_add_to_cart) a,
                SUM(total_sessions) n, SUM(sessions_with_purchase) buy
         FROM `{P}.kpi.v_kpi_funnel` WHERE is_add_to_cart_tracked GROUP BY 1""", purpose="eval_bs_s3_device")
     sqld = sqld.set_index("device_category")
-    ok = all(close(by_dev.loc[d, funnel.STEPS[1].label], sqld.loc[d, "a"] / sqld.loc[d, "v"], 1e-9)
-             and close(by_dev.loc[d, "conversion_rate"], sqld.loc[d, "buy"] / sqld.loc[d, "n"], 1e-9)
-             for d in by_dev.index)
+    weighted_cr = all_dev["sessions_with_purchase"].sum() / all_dev["total_sessions"].sum()
+    sql_weighted_cr = sqld["buy"].sum() / sqld["n"].sum()
+    overall_cr = kpi.summarize(df)["conversion_rate"]
+    ok = (all(close(by_dev.loc[d, funnel.STEPS[1].label], sqld.loc[d, "a"] / sqld.loc[d, "v"], 1e-9)
+              and close(by_dev.loc[d, "conversion_rate"], sqld.loc[d, "buy"] / sqld.loc[d, "n"], 1e-9)
+              for d in by_dev.index)
+          and close(weighted_cr, sql_weighted_cr, 1e-9)
+          and close(weighted_cr, overall_cr, 1e-9))
     case("S3", "TC3.2", "Specialist: thiết bị nào chuyển đổi kém hơn ở bước thêm giỏ?",
-         "Phễu → chia theo thiết bị",
-         "Tỷ lệ add-to-cart và CR theo thiết bị = SQL",
+         "Phễu → chia theo thiết bị (74 ngày có add_to_cart)",
+         "Tỷ lệ add-to-cart và CR theo thiết bị = SQL; weighted CR trên cùng 74 ngày",
          "; ".join(f"{d}: add-to-cart {pct(by_dev.loc[d, funnel.STEPS[1].label])}, CR "
-                   f"{pct(by_dev.loc[d, 'conversion_rate'])}" for d in by_dev.index), ok,
-         {"app": by_dev.reset_index().to_dict("records")})
+                   f"{pct(by_dev.loc[d, 'conversion_rate'])}" for d in by_dev.index)
+         + f"; weighted CR 74 ngày = {pct(weighted_cr)}", ok,
+         {"app": by_dev.reset_index().to_dict("records"),
+          "weighted_cr_74_days": weighted_cr, "sql_weighted_cr_74_days": sql_weighted_cr})
 
     h = drilldown.HIERARCHIES[2]
     prod = apply_product_filters(products, full)

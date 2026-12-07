@@ -99,6 +99,7 @@ kpis:
     raw_source: "bigquery-public-data.ga4_obfuscated_sample_ecommerce.events_*"
     caveats:
       - "Sự kiện add_to_cart vắng mặt trong 18/92 ngày (cờ is_add_to_cart_tracked = FALSE); không nội suy trên biểu đồ ngày."
+      - "Tỷ số giữa hai số đếm cờ phiên, không phải xác suất có điều kiện và không yêu cầu thứ tự."
 
   - id: begin_checkout_rate
     name: "Tỷ lệ bắt đầu thanh toán"
@@ -111,6 +112,7 @@ kpis:
     raw_source: "bigquery-public-data.ga4_obfuscated_sample_ecommerce.events_*"
     caveats:
       - "Chịu ảnh hưởng của 18/92 ngày thiếu add_to_cart như add_to_cart_rate."
+      - "Tỷ số giữa hai số đếm cờ phiên, không phải xác suất có điều kiện và không yêu cầu thứ tự."
 
   - id: shipping_info_rate
     name: "Tỷ lệ điền thông tin giao hàng"
@@ -121,7 +123,8 @@ kpis:
     mart_table: "marts.fct_daily_ecommerce"
     core_tables: ["core.fct_sessions", "core.dim_date"]
     raw_source: "bigquery-public-data.ga4_obfuscated_sample_ecommerce.events_*"
-    caveats: []
+    caveats:
+      - "Tỷ số giữa hai số đếm cờ phiên, không phải xác suất có điều kiện; tử số có thể lớn hơn mẫu số nếu một phiên có bước sau nhưng không ghi nhận bước trước."
 
   - id: payment_info_rate
     name: "Tỷ lệ điền thông tin thanh toán"
@@ -132,13 +135,14 @@ kpis:
     mart_table: "marts.fct_daily_ecommerce"
     core_tables: ["core.fct_sessions", "core.dim_date"]
     raw_source: "bigquery-public-data.ga4_obfuscated_sample_ecommerce.events_*"
-    caveats: []
+    caveats:
+      - "Tỷ số giữa hai số đếm cờ phiên, không phải xác suất có điều kiện và không yêu cầu thứ tự."
 
   - id: purchase_completion_rate
     name: "Tỷ lệ hoàn tất mua hàng"
     group: "B - Phễu chuyển đổi và hành vi mua hàng"
     unit: "%"
-    formula_text: "Số phiên có giao dịch hợp lệ / Số phiên có add_payment_info"
+    formula_text: "Số phiên có cả add_payment_info và giao dịch hợp lệ / Số phiên có add_payment_info"
     sql_formula: "SAFE_DIVIDE(SUM(sessions_payment_and_purchase), SUM(sessions_with_add_payment_info))"
     mart_table: "marts.fct_daily_ecommerce"
     core_tables: ["core.fct_sessions", "core.dim_date"]
@@ -150,25 +154,26 @@ kpis:
     name: "Tỷ lệ rời bỏ giỏ hàng"
     group: "B - Phễu chuyển đổi và hành vi mua hàng"
     unit: "%"
-    formula_text: "1 - (Số phiên có giao dịch hợp lệ / Số phiên có add_to_cart)"
+    formula_text: "1 - (Số phiên có cả add_to_cart và giao dịch hợp lệ / Số phiên có add_to_cart)"
     sql_formula: "1 - SAFE_DIVIDE(SUM(sessions_cart_and_purchase), SUM(sessions_with_add_to_cart))"
     mart_table: "marts.fct_daily_ecommerce"
     core_tables: ["core.fct_sessions", "core.dim_date"]
     raw_source: "bigquery-public-data.ga4_obfuscated_sample_ecommerce.events_*"
-    caveats: []
+    caveats:
+      - "Tử số của phần bị trừ dùng sessions_cart_and_purchase (phiên có cả add_to_cart và giao dịch hợp lệ)."
 
   # ============ Group C: Conversion and Revenue ============
   - id: orders
     name: "Số đơn hàng"
     group: "C - Chuyển đổi và doanh thu"
     unit: "đơn"
-    formula_text: "Số transaction_id phân biệt trong các giao dịch hợp lệ"
+    formula_text: "Số giao dịch hợp lệ sau khi khử trùng theo (user_pseudo_id, transaction_id)"
     sql_formula: "SUM(orders)"
     mart_table: "marts.fct_daily_ecommerce"
     core_tables: ["core.fct_sessions", "core.dim_date"]
     raw_source: "bigquery-public-data.ga4_obfuscated_sample_ecommerce.events_*"
     caveats:
-      - "Chỉ tính giao dịch hợp lệ; khảo sát ghi nhận 4.452 mã giao dịch phân biệt trên 5.692 sự kiện purchase."
+      - "Chỉ tính giao dịch hợp lệ. Khảo sát ghi nhận 4.452 mã giao dịch phân biệt toàn cục trước lọc, gồm placeholder; kho có 4.466 cặp user-mã hợp lệ sau lọc và khử trùng, không phải hai số cùng grain."
 
   - id: conversion_rate
     name: "Tỷ lệ chuyển đổi"

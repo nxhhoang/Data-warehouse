@@ -101,8 +101,9 @@ def summarize(df: pd.DataFrame) -> dict[str, float]:
 
 # Date ranges where the source records (almost) no valid order, so orders and
 # revenue fall for data reasons rather than business ones. Counts from the raw
-# GA4 tables: 883 purchases over the 92 days have transaction_id '(not set)'
-# (USD 31,817 excluded by the valid-order rule).
+# GA4 tables: 23 purchases have transaction_id NULL and 883 have '(not set)'.
+# Together with any other placeholder IDs, 906 purchases worth USD 31,817 are
+# excluded by the valid-order rule.
 DATA_GAPS = (
     (pd.Timestamp("2020-11-01"), pd.Timestamp("2020-11-10"),
      "01–10/11/2020: mọi sự kiện purchase trong dữ liệu gốc có transaction_id '(not set)', nên "
