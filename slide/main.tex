@@ -173,6 +173,38 @@
 \section{Introduction}
 %---------------------------------------------------------
 
+% \begin{frame}{Tổng quan dự án}
+%   \small
+%   \begin{columns}[T,onlytextwidth]
+%     \column{0.55\textwidth}
+%     \begin{itemize}
+%       \setlength{\itemsep}{0.5em}
+%       \item \textbf{Vấn đề:} dữ liệu marketing đa kênh
+%         \textbf{phân tán}, chỉ số \textbf{không thống nhất}
+%         $\rightarrow$ khó có góc nhìn tổng thể, kịp thời.
+%       \item \textbf{Giải pháp:} DSS cho marketing số\\
+%         dữ liệu $\rightarrow$ kho dữ liệu $\rightarrow$ KPI
+%         $\rightarrow$ dashboard.
+%       \item \textbf{Đối tượng:} doanh nghiệp TMĐT
+%         \textbf{vừa và nhỏ} chạy quảng cáo đa kênh.
+%     \end{itemize}
+%     \column{0.4\textwidth}
+%     \begin{block}{Mục tiêu chính}
+%       \scriptsize
+%       \begin{itemize}
+%         \setlength{\itemsep}{0.3em}
+%         \item Kho dữ liệu tập trung + ETL/ELT, kiểm tra chất lượng
+%         \item Hệ KPI với \textbf{định nghĩa duy nhất}
+%         \item Dashboard hỗ trợ ra quyết định
+%         \item Đánh giá: đúng đắn, nhất quán, hiệu năng
+%       \end{itemize}
+%     \end{block}
+%   \end{columns}
+%   \vfill
+%   {\footnotesize \textbf{Dữ liệu:} GA4 Merchandise Store
+%   (\texttt{ga4\_obfuscated\_sample\_ecommerce}), 92 ngày, 11/2020--01/2021.}
+% \end{frame}
+
 \begin{frame}{Từ vấn đề đến mục tiêu và giải pháp}
   \small
   \centering
@@ -293,24 +325,24 @@
     Raw $\rightarrow$ dbt staging $\rightarrow$ Core (\textbf{4 fact + 8 dimension})
     $\rightarrow$ \textbf{4 marts} $\rightarrow$ \textbf{3 KPI views}
   \end{block}
-  \begin{columns}[T,onlytextwidth]
-    \column{0.47\textwidth}
-    \begin{exampleblock}{Native streaming}
-      \scriptsize
-      Fixture và batch \textbf{100 event}: DirectRunner đọc subscription trực tiếp.
-    \end{exampleblock}
-    \column{0.47\textwidth}
-    \begin{alertblock}{Bounded replay -- một ngày lớn}
-      \scriptsize
-      Collector ghi snapshot ack $\rightarrow$ dừng broker $\rightarrow$
-      DirectRunner đọc file: đủ 56.742 event trước khi nạp raw.
-    \end{alertblock}
-  \end{columns}
-  \begin{flushleft}
-    \scriptsize
-    Không dùng Cloud Pub/Sub hoặc Dataflow managed. Raw được nạp bằng client-side load job;
-    dữ liệu bị loại/dead-letter/quality log được giữ riêng ở JSONL để đối soát.
-  \end{flushleft}
+  % \begin{columns}[T,onlytextwidth]
+  %   \column{0.47\textwidth}
+  %   \begin{exampleblock}{Native streaming}
+  %     \scriptsize
+  %     Fixture và batch \textbf{100 event}: DirectRunner đọc subscription trực tiếp.
+  %   \end{exampleblock}
+  %   \column{0.47\textwidth}
+  %   \begin{alertblock}{Bounded replay -- một ngày lớn}
+  %     \scriptsize
+  %     Collector ghi snapshot ack $\rightarrow$ dừng broker $\rightarrow$
+  %     DirectRunner đọc file: đủ 56.742 event trước khi nạp raw.
+  %   \end{alertblock}
+  % \end{columns}
+  % \begin{flushleft}
+  %   \scriptsize
+  %   Không dùng Cloud Pub/Sub hoặc Dataflow managed. Raw được nạp bằng client-side load job;
+  %   dữ liệu bị loại/dead-letter/quality log được giữ riêng ở JSONL để đối soát.
+  % \end{flushleft}
 \end{frame}
 
 \begin{frame}{Kho dữ liệu: 4 fact + 8 dimension}
@@ -401,7 +433,7 @@
         \item \textbf{Chi tiết:} kênh/chiến dịch, thời gian, sản phẩm
         \item \textbf{Phân khúc:} so sánh nhóm khách hàng/hành vi
         \item \textbf{Cảnh báo:} phát hiện vượt ngưỡng giữa hai kỳ
-        \item \textbf{Mô phỏng:} ước tính khi đổi lưu lượng/conversion
+        \item \textbf{Mô phỏng kịch bản:} ước tính khi đổi lưu lượng
         \item \textbf{Truy vết:} KPI $\rightarrow$ tử/mẫu $\rightarrow$ bản ghi
       \end{enumerate}
     \end{block}
@@ -422,8 +454,8 @@
       \textbf{Trang mở đầu: Tổng quan}
       \begin{itemize}
         \item Tổng quan, So sánh
-        \item Chất lượng kênh
-        \item Cảnh báo, Mô phỏng, Truy vết
+        \item Chất lượng kênh, Truy vết
+        \item Cảnh báo, Mô phỏng kịch bản
       \end{itemize}
       \textbf{6 trang:} theo dõi hiệu quả tổng thể và hỗ trợ ưu tiên nguồn lực.
     \end{block}
@@ -434,7 +466,7 @@
       \begin{itemize}
         \item So sánh, Chất lượng kênh
         \item Chi tiết, Cảnh báo
-        \item Mô phỏng, Truy vết
+        \item Mô phỏng kịch bản, Truy vết
       \end{itemize}
       \textbf{6 trang:} chẩn đoán biến động và kiểm tra hiệu quả chiến dịch.
     \end{block}
@@ -457,7 +489,7 @@
   \small
   \begin{center}
     \textbf{Filter $\rightarrow$ So sánh / Phễu $\rightarrow$ Drill-down
-    $\rightarrow$ Cảnh báo / Mô phỏng $\rightarrow$ Truy vết}
+    $\rightarrow$ Cảnh báo / Mô phỏng kịch bản $\rightarrow$ Truy vết}
   \end{center}
   \vspace{0.1cm}
   \begin{columns}[T,onlytextwidth]
@@ -598,7 +630,7 @@
     Application Developer &
     Các chức năng DSS, kiểm thử dashboard, trường new/returning và mart theo kênh/thiết bị.
     Nhánh \texttt{hien/warehouse-dashboard-fields}, \texttt{hien/dashboard};
-    các commit liên quan drill-down, phân khúc, cảnh báo, mô phỏng và truy vết. \\
+    các commit liên quan drill-down, phân khúc, cảnh báo, mô phỏng kịch bản và truy vết. \\
     \addlinespace
     Nguyễn Xuân Huy Hoàng (2311070) &
     Data Warehouse \& KPI Engineer &
