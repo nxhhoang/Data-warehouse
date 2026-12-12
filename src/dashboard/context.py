@@ -22,6 +22,8 @@ class PageContext:
         Date × product × channel × device frame, schema data.PRODUCT_COLUMNS.
     filters : Filters
         Filters chosen in the sidebar.
+    role : str
+        Management role chosen in the sidebar, a key of roles.ROLE_LABELS.
     pages : dict
         url_path -> st.Page, filled by app.py, for links between pages.
     """
@@ -30,6 +32,7 @@ class PageContext:
     sessions: pd.DataFrame
     products: pd.DataFrame
     filters: Filters
+    role: str = "all"
     pages: dict = field(default_factory=dict)
 
     @property

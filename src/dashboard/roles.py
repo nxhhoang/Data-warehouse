@@ -25,6 +25,7 @@ PAGE_URLS = (
     "chi-tiet",
     "phan-khuc",
     "canh-bao",
+    "goi-y",
     "mo-phong",
     "truy-vet",
 )
@@ -34,23 +35,23 @@ PAGE_URLS = (
 NAV_SECTIONS = (
     ("", ("tong-quan",)),
     ("Phân tích", ("so-sanh", "chat-luong-kenh", "pheu", "chi-tiet", "phan-khuc")),
-    ("Theo dõi & kế hoạch", ("canh-bao", "mo-phong")),
+    ("Theo dõi & kế hoạch", ("canh-bao", "goi-y", "mo-phong")),
     ("Kiểm chứng", ("truy-vet",)),
 )
 
 ROLE_PAGES = {
     # Executive overview, investment comparison and scenario planning.
     "cmo": frozenset({
-        "tong-quan", "so-sanh", "chat-luong-kenh", "canh-bao", "mo-phong",
-        "truy-vet",
+        "tong-quan", "so-sanh", "chat-luong-kenh", "canh-bao", "goi-y",
+        "mo-phong", "truy-vet",
     }),
     # Digital marketing comparison, channel diagnosis, alerting and simulation.
     "manager": frozenset({
-        "so-sanh", "chat-luong-kenh", "chi-tiet", "canh-bao", "mo-phong",
-        "truy-vet",
+        "so-sanh", "chat-luong-kenh", "chi-tiet", "canh-bao", "goi-y",
+        "mo-phong", "truy-vet",
     }),
-    # E-commerce/content work: funnel, product/detail, segment and tracing.
-    "specialist": frozenset({"pheu", "chi-tiet", "phan-khuc", "truy-vet"}),
+    # E-commerce/content work: funnel, product/detail, segment, actions and tracing.
+    "specialist": frozenset({"pheu", "chi-tiet", "phan-khuc", "goi-y", "truy-vet"}),
 }
 
 

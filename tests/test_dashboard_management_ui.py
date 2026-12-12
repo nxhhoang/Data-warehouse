@@ -17,22 +17,25 @@ EXPECTATIONS = {
         "Tổng quan điều hành",
         ["Tổng quan", "So sánh hiệu suất", "Chất lượng kênh",
          "Phễu chuyển đổi", "Phân tích chi tiết", "Phân khúc khách hàng",
-         "Cảnh báo theo ngưỡng", "Mô phỏng kịch bản", "Truy vết số liệu"],
+         "Cảnh báo theo ngưỡng", "Gợi ý hành động", "Mô phỏng kịch bản",
+         "Truy vết số liệu"],
     ),
     "cmo": (
         "Tổng quan điều hành",
         ["Tổng quan", "So sánh hiệu suất", "Chất lượng kênh",
-         "Cảnh báo theo ngưỡng", "Mô phỏng kịch bản", "Truy vết số liệu"],
+         "Cảnh báo theo ngưỡng", "Gợi ý hành động", "Mô phỏng kịch bản",
+         "Truy vết số liệu"],
     ),
     "manager": (
         "So sánh hiệu suất",
         ["So sánh hiệu suất", "Chất lượng kênh", "Phân tích chi tiết",
-         "Cảnh báo theo ngưỡng", "Mô phỏng kịch bản", "Truy vết số liệu"],
+         "Cảnh báo theo ngưỡng", "Gợi ý hành động", "Mô phỏng kịch bản",
+         "Truy vết số liệu"],
     ),
     "specialist": (
         "Phễu chuyển đổi",
         ["Phễu chuyển đổi", "Phân tích chi tiết",
-         "Phân khúc khách hàng", "Truy vết số liệu"],
+         "Phân khúc khách hàng", "Gợi ý hành động", "Truy vết số liệu"],
     ),
 }
 
@@ -74,7 +77,7 @@ def test_none_management_role_restores_the_all_view():
     assert len(app.exception) == 0
     assert app.sidebar.segmented_control[0].value == "all"
     assert [item.value for item in app.title] == ["Tổng quan điều hành"]
-    assert len(app.sidebar.page_link) == 9
+    assert len(app.sidebar.page_link) == 10
 
 
 def test_changing_the_role_widget_moves_to_each_role_home():
