@@ -173,36 +173,45 @@
 \section{Introduction}
 %---------------------------------------------------------
 
-\begin{frame}{Tổng quan dự án}
+\begin{frame}{Từ vấn đề đến mục tiêu và giải pháp}
   \small
-  \begin{columns}[T,onlytextwidth]
-    \column{0.55\textwidth}
-    \begin{itemize}
-      \setlength{\itemsep}{0.5em}
-      \item \textbf{Vấn đề:} dữ liệu marketing đa kênh
-        \textbf{phân tán}, chỉ số \textbf{không thống nhất}
-        $\rightarrow$ khó có góc nhìn tổng thể, kịp thời.
-      \item \textbf{Giải pháp:} DSS cho marketing số\\
-        dữ liệu $\rightarrow$ kho dữ liệu $\rightarrow$ KPI
-        $\rightarrow$ dashboard.
-      \item \textbf{Đối tượng:} doanh nghiệp TMĐT
-        \textbf{vừa và nhỏ} chạy quảng cáo đa kênh.
-    \end{itemize}
-    \column{0.4\textwidth}
-    \begin{block}{Mục tiêu chính}
-      \scriptsize
-      \begin{itemize}
-        \setlength{\itemsep}{0.3em}
-        \item Kho dữ liệu tập trung + ETL/ELT, kiểm tra chất lượng
-        \item Hệ KPI với \textbf{định nghĩa duy nhất}
-        \item Dashboard hỗ trợ ra quyết định
-        \item Đánh giá: đúng đắn, nhất quán, hiệu năng
-      \end{itemize}
-    \end{block}
-  \end{columns}
+  \centering
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.25}
+  \scriptsize
+  \begin{tabular}{@{}p{0.28\textwidth}p{0.29\textwidth}p{0.31\textwidth}@{}}
+    \toprule
+    \textbf{Vấn đề cần giải quyết} &
+    \textbf{Mục tiêu tương ứng} &
+    \textbf{Thành phần giải pháp} \\
+    \midrule
+    Dữ liệu phân tán, tổng hợp báo cáo thủ công và chậm &
+    Tích hợp, chuẩn hóa và lặp lại được quy trình phân tích &
+    ETL/ELT, kho dữ liệu tập trung, kiểm tra chất lượng \\
+    \addlinespace
+    Chỉ số không thống nhất, khó so sánh kênh/chiến dịch &
+    So sánh trên cùng định nghĩa và cùng phạm vi lọc &
+    Hệ KPI dùng chung, mô hình sao, dashboard so sánh và chất lượng kênh \\
+    \addlinespace
+    Thiếu góc nhìn hành vi, phân bổ ngân sách thiếu căn cứ &
+    Xác định điểm rơi và biến động để hỗ trợ ưu tiên nguồn lực &
+    Phễu chuyển đổi, phân khúc, cảnh báo, mô phỏng và truy vết \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.25cm}
+  \begin{block}{Thông điệp xuyên suốt}
+    \centering
+    \scriptsize
+    Kho dữ liệu và dashboard là phương tiện; mục tiêu cuối cùng là giúp
+    doanh nghiệp đánh giá hiệu quả nhất quán và ra quyết định marketing
+    có căn cứ hơn.
+  \end{block}
   \vfill
-  {\footnotesize \textbf{Dữ liệu:} GA4 Merchandise Store
-  (\texttt{ga4\_obfuscated\_sample\_ecommerce}), 92 ngày, 11/2020--01/2021.}
+  {\footnotesize
+    \textbf{Đối tượng:} doanh nghiệp TMĐT vừa và nhỏ chạy quảng cáo đa kênh.\\
+    \textbf{Dữ liệu:} GA4 Merchandise Store
+    (\texttt{ga4\_obfuscated\_sample\_ecommerce}), 92 ngày, 11/2020--01/2021.}
 \end{frame}
 
 %---------------------------------------------------------
@@ -237,7 +246,7 @@
       \midrule
       Giám đốc Marketing & Đánh giá hiệu quả kênh, định hướng phân bổ nguồn lực \\
       Quản lý Marketing số & So sánh chiến dịch, phát hiện bất thường \\
-      Chuyên viên TMĐT & Theo dõi phễu chuyển đổi, cải thiện nội dung \\
+      Chuyên viên TMĐT & Theo dõi phễu chuyển đổi \\
       \bottomrule
     \end{tabular}
   \end{columns}
