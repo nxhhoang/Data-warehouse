@@ -22,7 +22,8 @@ from src.dashboard.filters import render_sidebar  # noqa: E402
 from src.dashboard.roles import (ROLE_LABELS, ROLE_OPTIONS, allowed_paths,  # noqa: E402
                                  nav_sections)
 from src.dashboard.views import (alerts, channel_quality, compare, drilldown,  # noqa: E402
-                                 funnel, overview, scenario, segments, trace)
+                                 funnel, overview, recommendations, scenario,  # noqa: E402
+                                 segments, trace)
 
 CACHE_TTL_SEC = 3600
 
@@ -65,7 +66,8 @@ def main() -> None:
     if settings.data_source == "mock":
         st.sidebar.warning("Đang dùng dữ liệu giả lập (mock).", icon=":material/science:")
     ctx = PageContext(
-        settings, sessions, products, render_sidebar(sessions, products, resume_filters)
+        settings, sessions, products, render_sidebar(sessions, products, resume_filters),
+        role=role,
     )
 
     def page(fn, title, url_path, **kwargs):
@@ -80,6 +82,7 @@ def main() -> None:
         ("chi-tiet", "Phân tích chi tiết", drilldown.render, ":material/account_tree:"),
         ("phan-khuc", "Phân khúc khách hàng", segments.render, ":material/groups:"),
         ("canh-bao", "Cảnh báo theo ngưỡng", alerts.render, ":material/notifications_active:"),
+        ("goi-y", "Gợi ý hành động", recommendations.render, ":material/lightbulb:"),
         ("mo-phong", "Mô phỏng kịch bản", scenario.render, ":material/tune:"),
         ("truy-vet", "Truy vết số liệu", trace.render, ":material/manage_search:"),
     ]

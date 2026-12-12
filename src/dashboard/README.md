@@ -1,6 +1,7 @@
 # Dashboard (layer 5)
 
-Streamlit + Plotly app for the 10 decision-support features (report section 3.5).
+Streamlit + Plotly app for the 10 decision-support features (report section 3.5)
+and the recommended actions built on top of them (feature 11).
 
 ## Run
 
@@ -63,10 +64,13 @@ The sidebar has four management tabs: **Tất cả**, **CMO**, **Manager**, and
 shared filters remain available to every role.
 
 - **CMO**: Tổng quan, So sánh, Chất lượng kênh, Cảnh báo,
-  Mô phỏng, Truy vết.
+  Gợi ý hành động, Mô phỏng, Truy vết.
 - **Manager**: So sánh, Chất lượng kênh, Chi tiết, Cảnh báo,
-  Mô phỏng, Truy vết.
-- **Specialist**: Phễu, Chi tiết, Phân khúc, Truy vết.
+  Gợi ý hành động, Mô phỏng, Truy vết.
+- **Specialist**: Phễu, Chi tiết, Phân khúc, Gợi ý hành động, Truy vết.
+
+Gợi ý hành động is the only page whose content depends on the role
+(`PageContext.role`): it shows the recommendations meant for that role.
 
 Choosing a new role opens that role's first visible page. The selected role
 is restored with the same value across Streamlit reruns, including a temporary
@@ -89,7 +93,7 @@ hides a heading when the role sees none of its pages. Definitions are centralize
 | `formatting.py` | Vietnamese number format, chart palette (light/dark slots, fixed colour per channel) and styling |
 | `../../.streamlit/config.toml` | Theme: Inter font, light and dark colours, chart palette. Read from the working directory, so run the app from the repository root |
 | `context.py` | `PageContext` handed to every page |
-| `analysis/` | Pure-pandas logic per feature (`compare.py`, `channel_quality.py`, `funnel.py`, `drilldown.py`, `segments.py`, `alerts.py`, `scenario.py`, `trace.py`), unit tested |
+| `analysis/` | Pure-pandas logic per feature (`compare.py`, `channel_quality.py`, `funnel.py`, `drilldown.py`, `segments.py`, `alerts.py`, `recommendations.py`, `scenario.py`, `trace.py`), unit tested |
 | `views/overview.py` | Feature 1: executive overview: KPI tiles with sparklines, trend and channel cards |
 | `views/compare.py` | Feature 3: groups side by side with ranking; two periods |
 | `views/channel_quality.py` | Feature 4: volume vs quality quadrants |
@@ -97,8 +101,29 @@ hides a heading when the role sees none of its pages. Definitions are centralize
 | `views/drilldown.py` | Feature 6: channel → source/medium → campaign, month → week → day, product group → product |
 | `views/segments.py` | Feature 7: segment profiles against the average, two-dimension matrix |
 | `views/alerts.py` | Feature 8: threshold alerts, latest window vs the one before |
+| `views/recommendations.py` | Feature 11: recommended actions with priority, figures and a link to the page behind each |
 | `views/scenario.py` | Feature 9: per-channel traffic / conversion what-if |
 | `views/trace.py` | Feature 10, two layers. Business (default): plain definition, calculation in words and as an equation with real numbers, included / excluded, KPI by channel, reconciliation badge. Technical (collapsed expander): dictionary formula and SQL, lineage, source sessions, warehouse check. Executive-facing text lives in `analysis/trace.py` and is tested to contain no SQL, event or table names |
+
+## Recommended actions
+
+`analysis/recommendations.py` turns the output of the other analysis modules into
+actions. It computes no KPI of its own, so each figure matches the page it links to
+(product figures cover only days with `add_to_cart` tracking).
+
+| Rule | Reads | Fires when (defaults in `RuleConfig`) |
+|---|---|---|
+| R1 alerts | `alerts.evaluate` by channel | A KPI worsens by 20% between two windows; one card per channel |
+| R2 channel quality | `channel_quality.classify` | Every classified channel; within 20% of the average it stays low priority |
+| R3 funnel | `funnel.weakest_step`, `step_rates_by` | The weakest step overall; a device or user type 20% under the overall step rate |
+| R4 segments | `segments.segment_profile` | ≥ 10% of sessions and conversion 30% under average, or ≤ 15% and 30% above |
+| R5 products | `funnel.product_stage_table` | Add-to-cart per view 30% under the overall rate, from 1,000 views |
+
+Groups under 100 sessions are skipped, and "converts well" needs 10 purchasing sessions.
+When an R1 window touches a data gap, its purchase-based alerts lose one priority level
+and are marked "Cần kiểm chứng"; R2 and R4 compare groups inside one period, so they are
+marked only when gap days exceed 25% of it. The wording of each action is in the
+`*_ACTIONS` constants. There is no cost data, so no rule estimates return on spend.
 
 ## Rules
 
@@ -117,7 +142,7 @@ hides a heading when the role sees none of its pages. Definitions are centralize
   under its title, so the sidebar filters in force are always visible.
 - Status colours (alerts) always come with an icon and a label, never colour alone.
 - To change a feature: logic lives in `analysis/<feature>.py` (no Streamlit, unit tested in
-  `tests/test_dashboard_analysis.py`), the page in `views/<feature>.py` with `render(ctx)`,
+  `tests/test_dashboard_analysis.py` or `tests/test_dashboard_<feature>.py`), the page in `views/<feature>.py` with `render(ctx)`,
   registered in `app.py`. Links between pages go through `ctx.pages[url_path]`.
 
 ## Known data limits

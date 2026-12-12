@@ -30,8 +30,14 @@ def test_manager_gets_operations_pages():
 
 
 def test_specialist_gets_funnel_segment_and_trace():
-    assert allowed_paths("specialist") == ("pheu", "chi-tiet", "phan-khuc", "truy-vet")
+    assert allowed_paths("specialist") == (
+        "pheu", "chi-tiet", "phan-khuc", "goi-y", "truy-vet")
     assert first_page("specialist") == "pheu"
+
+
+@pytest.mark.parametrize("role", ROLE_OPTIONS)
+def test_every_role_sees_the_recommended_actions(role):
+    assert "goi-y" in allowed_paths(role)
 
 
 def test_unknown_role_is_rejected():
@@ -51,6 +57,6 @@ def test_nav_sections_follow_the_role_and_drop_empty_groups(role):
     assert all(paths for _, paths in sections)
 
 
-def test_specialist_sees_no_overview_or_planning_group():
+def test_specialist_sees_no_overview_group():
     headings = [heading for heading, _ in nav_sections("specialist")]
-    assert headings == ["Phân tích", "Kiểm chứng"]
+    assert headings == ["Phân tích", "Theo dõi & kế hoạch", "Kiểm chứng"]
