@@ -57,7 +57,7 @@ Việc ghi JSONL trung gian có mục đích rõ ràng: Sandbox không được 
 
 Replay có giới hạn bổ sung một cổng kiểm tra hoàn tất cho batch đã biết trước số event. Collector đọc message từ subscription của emulator cục bộ, ghi snapshot rồi mới acknowledge từng nhóm message; những redelivery có cùng message ID không được ghi thêm. File này có thể chứa các batch wrapper, nhưng từng raw payload vẫn được decode và xử lý riêng như bình thường. Nếu đã thu đủ snapshot, emulator do script tạo sẽ được dừng để giải phóng RAM, rồi DirectRunner đọc snapshot có giới hạn thay vì đọc một stream không có điểm dừng rõ ràng. Nhánh streaming cho fixture nhỏ vẫn được giữ nguyên. Snapshot ACK chỉ khẳng định rằng dữ liệu đã được thu và ghi vào máy, không thay thế kiểm tra đúng KPI ở phần sau.\medskip 
 
-Nhằm đảm bảo tính toàn vẹn dữ liệu trước khi được nạp vào tầng raw, script \texttt{verify\_replay\_output.py} thực hiện đối soát tổng số event phát đi (ghi nhận trong \texttt{publisher\_stats.json}) với tổng lượng event đầu ra, bao gồm: event hợp lệ, event rơi vào dead-letter và event bị loại bởi các quy tắc chất lượng (quality rules). Hệ thống không dựa vào việc file đầu ra ngừng tăng dung lượng hay số dòng để suy đoán quá trình replay đã hoàn tất. Nếu kết quả đối soát có sự sai lệch (thiếu hoặc dư event), script sẽ chủ động ngắt quy trình trước bước load nhằm ngăn chặn việc dựng warehouse từ một batch dữ liệu không trọn vẹn. Ngoài ra, toàn bộ quá trình replay được kiểm soát chặt chẽ về tài nguyên thông qua các tham số giới hạn số lượng event, ngưỡng thời gian chờ (timeout) cho publisher, collector, DirectRunner, kết hợp cùng tiến trình watchdog giám sát liên tục mức tiêu thụ RAM, dung lượng đĩa và trạng thái PID của các tiến trình đã đăng ký.
+Nhằm đảm bảo tính toàn vẹn dữ liệu trước khi được nạp vào tầng raw, nhóm sử dụng script \texttt{verify\_replay\_output.py} thực hiện đối soát tổng số event phát đi (ghi nhận trong \texttt{publisher\_stats.json}) với tổng lượng event đầu ra, bao gồm: event hợp lệ, event rơi vào dead-letter và event bị loại bởi các quy tắc chất lượng (quality rules). Hệ thống không dựa vào việc file đầu ra ngừng tăng dung lượng hay số dòng để suy đoán quá trình replay đã hoàn tất. Nếu kết quả đối soát có sự sai lệch (thiếu hoặc dư event), script sẽ chủ động ngắt quy trình trước bước load nhằm ngăn chặn việc dựng warehouse từ một batch dữ liệu không trọn vẹn. Ngoài ra, toàn bộ quá trình replay được kiểm soát chặt chẽ về tài nguyên thông qua các tham số giới hạn số lượng event, ngưỡng thời gian chờ (timeout) cho publisher, collector, DirectRunner, kết hợp cùng tiến trình watchdog giám sát liên tục mức tiêu thụ RAM, dung lượng đĩa và trạng thái PID của các tiến trình đã đăng ký.
 
 \subsection{Cài đặt và chạy thủ công}
 
@@ -72,7 +72,7 @@ cp .env.example .env
 bq mk --dataset --location=US "$PROJECT_ID:marketing_dss_raw"
 \end{lstlisting}\medskip
 
-Thông báo \texttt{Already Exists} không yêu cầu tạo lại dataset. Loader cũng tự tạo dataset khi nó chưa tồn tại trên \texttt{Google Cloud Bigquery}. Cấu hình bắt đầu nên giữ \texttt{EXTRACT\_START\_DATE} và \texttt{EXTRACT\_END\_DATE} cùng một ngày, \texttt{EXTRACT\_LIMIT=100} và \texttt{PUBLISH\_RATE\_PER\_SEC=10}. \texttt{EXTRACT\_LIMIT} chỉ giới hạn số dòng event, không trực tiếp giới hạn lượng bytes của truy vấn. \medskip
+Thông báo \texttt{Already Exists} không yêu cầu tạo lại dataset. Loader cũng tự tạo dataset khi nó chưa tồn tại trên \texttt{Google Cloud Bigquery}. Cấu hình bắt đầu nên giữ \texttt{EXTRACT\_START\_DATE} và \texttt{EXTRACT\_END\_DATE} trong cùng một ngày, \texttt{EXTRACT\_LIMIT=100} và \texttt{PUBLISH\_RATE\_PER\_SEC=10}. \texttt{EXTRACT\_LIMIT} chỉ giới hạn số dòng event, không trực tiếp giới hạn lượng bytes của truy vấn. \medskip
 
 Sau khi cấu hình, replay và dựng kho: \medskip
 
@@ -91,7 +91,7 @@ Dashboard chạy trực tiếp bằng: \medskip
 streamlit run src/dashboard/app.py --server.port=8501
 \end{lstlisting} \medskip
 
-Trên Windows, cài \texttt{STREAMLIT\_BROWSER\_GATHER\_USAGE\_STATS=false} và cài thêm \texttt{STREAMLIT\_SERVER\_HEADLESS=true} để bỏ prompt onboarding và tự động mở browser. Lệnh gọi từ thư mục \texttt{.venv} đã được kích hoạt. Người dùng mới có thể đọc \texttt{README.md} ở repository root cho chuỗi lệnh đầy đủ. \medskip
+Trên Windows, cần để giá trị \texttt{STREAMLIT\_BROWSER\_GATHER\_USAGE\_STATS=false} và để thêm \texttt{STREAMLIT\_SERVER\_HEADLESS=true} để bỏ prompt onboarding và tự động mở browser. Lệnh gọi từ thư mục \texttt{.venv} đã được kích hoạt. Người dùng mới có thể đọc \texttt{README.md} ở repository root cho chuỗi lệnh đầy đủ. \medskip
 
 \subsection{Chạy bằng Docker} 
 
@@ -104,7 +104,7 @@ GCP_PROJECT_ID=local-project DASHBOARD_DATA_SOURCE=mock \
   PUBLISH_RATE_PER_SEC=0 docker compose up --build
 \end{lstlisting} \medskip
 
-Luồng sử dụng thêm BigQuery Sandbox có hai điểm bổ sung bắt buộc. Một là project ID thật và dataset test an toàn. Hai là ADC được mount read-only từ file \texttt{application\_default\_credentials.json}; không copy credentials vào image: \medskip
+Luồng sử dụng thêm BigQuery Sandbox có hai điểm bổ sung bắt buộc. Một là project ID thật và dataset test an toàn. Hai là ADC (Application Default Credentials) được mount read-only từ file \texttt{application\_default\_credentials.json}; không copy credentials vào image: \medskip
 
 \begin{lstlisting}[language=bash,basicstyle=\ttfamily\small]
 ADC_FILE=/mnt/c/path/to/application_default_credentials.json \
@@ -188,7 +188,7 @@ Chức năng phục vụ Specialist phát hiện bước nào có nhiều phiên
   \label{fig:ui-funnel}
 \end{figure}
 
-Phễu gồm \texttt{view\_item} $\rightarrow$ \texttt{add\_to\_cart} $\rightarrow$ \texttt{begin\_checkout} $\rightarrow$ \texttt{add\_shipping\_info} $\rightarrow$ \texttt{add\_payment\_info} $\rightarrow$ giao dịch hợp lệ. Tử số của purchase completion là các phiên có cả payment info và giao dịch hợp lệ; abandonment lấy $1$ trừ tỷ lệ phiên có cả cart và giao dịch hợp lệ trên số phiên có cart. Các bước được đếm bằng cờ phiên, không đòi hỏi đúng thứ tự, nên không diễn giải thành một chuỗi hành trình bắt buộc. Bốn tỷ lệ chuyển bước đầu là tỷ số giữa hai số đếm cờ phiên, không phải xác suất có điều kiện; tử số có thể lớn hơn mẫu số, chẳng hạn shipping đạt $8.565/8.564 = 100{,}01\%$. Toggle mặc định chỉ giữ ngày có cart tracking; ngày thiếu tracking được để trống, không nội suy. \medskip
+Phễu bao gồm \texttt{view\_item} $\rightarrow$ \texttt{add\_to\_cart} $\rightarrow$ \texttt{begin\_checkout} $\rightarrow$ \texttt{add\_shipping\_info} $\rightarrow$ \texttt{add\_payment\_info} $\rightarrow$ giao dịch hợp lệ. Tử số của purchase completion là các phiên có cả payment info và giao dịch hợp lệ; abandonment lấy $1$ trừ tỷ lệ phiên có cả cart và giao dịch hợp lệ trên số phiên có cart. Các bước được đếm bằng cờ phiên, không đòi hỏi đúng thứ tự, nên không diễn giải thành một chuỗi hành trình bắt buộc. Bốn tỷ lệ chuyển bước đầu là tỷ số giữa hai số đếm cờ phiên, không phải xác suất có điều kiện; tử số có thể lớn hơn mẫu số, chẳng hạn shipping đạt $8.565/8.564 = 100{,}01\%$. Toggle mặc định chỉ giữ ngày có cart tracking; ngày thiếu tracking được để trống, không nội suy. \medskip
 
 Tab ``Theo nhóm sản phẩm'' minh họa các bước item view, add-to-cart, checkout, units sold và item revenue; tỷ lệ bổ trợ là $\sum\text{units sold}/\sum\text{checkout events}$. Dữ liệu dùng \texttt{fct\_item\_events} và \texttt{fct\_purchase\_items} ở upstream rồi được tổng hợp trong product mart. Không đưa conversion rate ``xem sản phẩm $\rightarrow$ mua'' vào báo cáo như một kết luận chính xác vì catalog bị làm mờ gần như tách rời giữa hai hoạt động. Nhóm sản phẩm chỉ lọc product frame và không được dùng làm bằng chứng rằng KPI phiên được lọc theo item.
 
